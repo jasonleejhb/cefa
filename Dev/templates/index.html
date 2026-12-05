@@ -447,7 +447,7 @@
             <div id="modal-body" class="p-6 overflow-y-auto flex-1 text-sm text-slate-800 bg-slate-50 space-y-6"></div>
 
             <!-- Modal Footer -->
-            <div class="px-6 py-3.5 border-t border-slate-200 bg-white flex items-center justify-end space-x-3 flex-shrink-0">
+            <div id="detail-modal-footer" class="px-6 py-3.5 border-t border-slate-200 bg-white flex items-center justify-end space-x-3 flex-shrink-0">
                 <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition">
                     Close
                 </button>
@@ -480,7 +480,7 @@
             <div id="nested-modal-body" class="p-6 overflow-y-auto flex-1 text-sm text-slate-800 bg-slate-50 space-y-6"></div>
 
             <!-- Modal Footer -->
-            <div class="px-6 py-3.5 border-t border-slate-200 bg-white flex items-center justify-end space-x-3 flex-shrink-0">
+            <div id="detail-modal-footer" class="px-6 py-3.5 border-t border-slate-200 bg-white flex items-center justify-end space-x-3 flex-shrink-0">
                 <button onclick="closeNestedModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition">
                     Close
                 </button>
@@ -2206,10 +2206,8 @@
         }
 
         function closeDetailModal() {
-            if (_activeCourseState.open && _activeCourseState.feeCount === 0) {
-                alert('Please capture at least one Course Fee before closing.');
-                setCourseTab('fees');
-                return;
+            if (_activeCourseState.open && _activeCourseState.dirty) {
+                if (!confirm('You have unsaved changes. Close without saving?')) return;
             }
             if (!_confirmDiscardLearnerChanges(false)) return;
             if (currentLearnerContext.target && !currentLearnerContext.target.isNested) {
@@ -2217,7 +2215,8 @@
                 currentLearnerContext.isEditing = false;
                 currentLearnerContext.target = null;
             }
-            _activeCourseState = { open: false, feeCount: 0 };
+            _activeCourseState = { open: false, feeCount: 0, dirty: false };
+            document.getElementById('detail-modal-footer')?.classList.remove('hidden');
             document.getElementById('detail-modal').classList.add('hidden');
         }
 
@@ -2275,8 +2274,10 @@
         let _coursesSearchTerm = '';
         let _currentCourseId = null;
         let _currentCourseTab = 'fees';
-        let _activeCourseState = { open: false, feeCount: 0 };
+        let _activeCourseState = { open: false, feeCount: 0, dirty: false };
         let _coursesCache = {};
+        let _courseModulesCache = {};
+        let _courseAssessmentsCache = {};
 
         async function renderCoursesView() {
             const container = document.getElementById('view-content');
@@ -2433,6 +2434,10 @@
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || 'Create failed');
                 await loadDynamicIntakeCategories();
+                if (data.categoryKey) {
+                    const navEl = document.getElementById(`nav-cat-${data.categoryKey}`);
+                    if (navEl) navEl.scrollIntoView({ block: 'nearest' });
+                }
                 if (currentView === 'courses') loadCoursesData();
                 viewCourseDetail(data.CourseID, 'fees');
             } catch (err) {
@@ -2498,7 +2503,12 @@
             const assessments = data.assessments || [];
             const related = data.related || { hasRelated: false, reasonText: '' };
             _coursesCache[c.CourseID] = { ...c, related };
-            _activeCourseState = { open: true, feeCount: fees.length };
+            _courseModulesCache = {};
+            modules.forEach(m => { _courseModulesCache[m.ID] = m; });
+            _courseAssessmentsCache = {};
+            assessments.forEach(a => { _courseAssessmentsCache[a.ID] = a; });
+            _activeCourseState = { open: true, feeCount: fees.length, dirty: false };
+            document.getElementById('detail-modal-footer')?.classList.add('hidden');
 
             target = target || getDetailModalTarget(true);
             target.title.textContent = `${c.Course_Name} (#${c.CourseID})`;
@@ -2508,42 +2518,44 @@
                 <div class="space-y-4 text-xs">
                     <!-- Course Header Form -->
                     <form onsubmit="saveCourseHeader(event, ${c.CourseID})" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
-                        <div class="flex items-center justify-between">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Course Information</h4>
-                            <div class="flex items-center space-x-2">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <span id="course-autosave-toast" class="hidden text-[11px] font-bold text-emerald-600">Saved</span>
                                 <button type="button" onclick="deleteCourseRecord(${c.CourseID}, '${_escHtml(c.Course_Name || '').replace(/'/g, "\\'")}')"
                                     class="px-3 py-1.5 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 transition">Delete Course</button>
+                                <button type="button" onclick="closeDetailModal()"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition">Close without Saving</button>
                                 <button type="submit"
-                                    class="px-4 py-1.5 rounded-xl text-xs font-black text-white bg-[#C61317] hover:bg-red-700 transition">Save Course</button>
+                                    class="px-4 py-1.5 rounded-xl text-xs font-black text-white bg-[#C61317] hover:bg-red-700 transition">Save &amp; Close</button>
                             </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                             <div class="sm:col-span-2">
                                 <label class="block font-bold text-slate-600 mb-1">Course Name * ${related.hasRelated ? '<span class="text-[10px] font-normal text-amber-700">(Locked: related records exist)</span>' : ''}</label>
-                                <input type="text" name="Course_Name" required value="${_escHtml(c.Course_Name || '')}" ${related.hasRelated ? 'readonly' : ''}
+                                <input type="text" name="Course_Name" required value="${_escHtml(c.Course_Name || '')}" ${related.hasRelated ? 'readonly' : 'oninput="markCourseHeaderDirty()"'}
                                     class="w-full px-3 py-2 rounded-xl border border-slate-200 ${related.hasRelated ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-slate-50'} font-semibold">
                             </div>
                             <div>
                                 <label class="block font-bold text-slate-600 mb-1">Length (Months)</label>
-                                <input type="number" name="Course_Length" value="${c.Course_Length ?? ''}"
+                                <input type="number" name="Course_Length" value="${c.Course_Length ?? ''}" oninput="markCourseHeaderDirty()"
                                     class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50">
                             </div>
                             <div>
                                 <label class="block font-bold text-slate-600 mb-1">Modules / Cycles</label>
                                 <div class="grid grid-cols-2 gap-1.5">
-                                    <input type="number" name="Modules" placeholder="Mod" value="${c.Modules ?? ''}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50">
-                                    <input type="number" name="Cycles" placeholder="Cyc" value="${c.Cycles ?? ''}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50">
+                                    <input type="number" name="Modules" placeholder="Mod" value="${c.Modules ?? ''}" oninput="markCourseHeaderDirty()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50">
+                                    <input type="number" name="Cycles" placeholder="Cyc" value="${c.Cycles ?? ''}" oninput="markCourseHeaderDirty()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50">
                                 </div>
                             </div>
                             <div class="sm:col-span-3">
                                 <label class="block font-bold text-slate-600 mb-1">Comments</label>
-                                <input type="text" name="Comments" value="${_escHtml(c.Comments || '')}"
+                                <input type="text" name="Comments" value="${_escHtml(c.Comments || '')}" oninput="markCourseHeaderDirty()"
                                     class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50">
                             </div>
                             <div class="flex items-end pb-1.5">
                                 <label class="inline-flex items-center space-x-2 font-semibold text-slate-700 cursor-pointer">
-                                    <input type="checkbox" name="Show_In_Menu" ${c.Show_In_Menu ? 'checked' : ''} ${data.isBuiltIn ? 'disabled' : ''} class="w-4 h-4 accent-[#C61317] rounded">
+                                    <input type="checkbox" name="Show_In_Menu" ${c.Show_In_Menu ? 'checked' : ''} ${data.isBuiltIn ? 'disabled' : 'onchange="markCourseHeaderDirty()"'} class="w-4 h-4 accent-[#C61317] rounded">
                                     <span>${data.isBuiltIn ? 'Built-in Menu Item' : 'Show in Intakes Menu'}</span>
                                 </label>
                             </div>
@@ -2667,7 +2679,7 @@
                             </button>
                         </div>
                         <form onsubmit="addCourseAssessment(event, ${c.CourseID})" class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                            <select name="Module" class="w-48 px-2 py-1.5 rounded-lg border border-slate-200 bg-white">
+                            <select name="Module" class="w-72 px-2 py-1.5 rounded-lg border border-slate-200 bg-white">
                                 ${_renderModuleOptionsHtml(modules, '')}
                             </select>
                             <input type="text" name="Description" required placeholder="Assessment Description *" class="flex-1 min-w-[200px] px-2 py-1.5 rounded-lg border border-slate-200 bg-white">
@@ -2677,7 +2689,7 @@
                             <table class="w-full text-left border-collapse">
                                 <thead class="bg-slate-100 text-slate-600">
                                     <tr>
-                                        <th class="px-1.5 py-2 w-48">Module</th>
+                                        <th class="px-1.5 py-2 w-72">Module</th>
                                         <th class="px-1.5 py-2">Description</th>
                                         <th class="px-1.5 py-2 text-right w-16"></th>
                                     </tr>
@@ -2686,7 +2698,7 @@
                                     ${assessments.length === 0 ? `<tr><td colspan="3" class="p-4 text-center text-slate-400">No course assessments defined.</td></tr>` : assessments.map(a => `
                                         <tr>
                                             <td class="px-1 py-1">
-                                                <select id="cass-mod-${a.ID}" onchange="saveCourseAssessmentRow(${c.CourseID}, ${a.ID})" class="w-48 px-2 py-1 rounded border border-slate-200 bg-slate-50">
+                                                <select id="cass-mod-${a.ID}" onchange="saveCourseAssessmentRow(${c.CourseID}, ${a.ID})" class="w-72 px-2 py-1 rounded border border-slate-200 bg-slate-50">
                                                     ${_renderModuleOptionsHtml(modules, a.Module)}
                                                 </select>
                                             </td>
@@ -2703,6 +2715,10 @@
                 </div>
             `;
             lucide.createIcons();
+        }
+
+        function markCourseHeaderDirty() {
+            _activeCourseState.dirty = true;
         }
 
         function _flashCourseSavedToast() {
@@ -2733,9 +2749,13 @@
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || 'Update failed');
                 await loadDynamicIntakeCategories();
+                if (payload.Show_In_Menu) {
+                    const navEl = document.getElementById(`nav-cat-course_${courseId}`);
+                    if (navEl) navEl.scrollIntoView({ block: 'nearest' });
+                }
                 if (currentView === 'courses') loadCoursesData();
-                await viewCourseDetail(courseId);
-                _flashCourseSavedToast();
+                _activeCourseState = { open: false, feeCount: 0, dirty: false };
+                closeDetailModal();
             } catch (err) {
                 alert('Error saving course: ' + err.message);
             }
@@ -2856,6 +2876,11 @@
         }
 
         async function deleteCourseModuleRow(courseId, rowId) {
+            const m = _courseModulesCache[rowId];
+            if (m && m.linkedCount > 0) {
+                alert(`Cannot delete "${m.Module_Name || 'this module'}" because it is linked to ${m.linkedCount} course assessment(s).`);
+                return;
+            }
             if (!confirm('Delete this module?')) return;
             try {
                 const res = await fetch(`/api/courses/${courseId}/modules/${rowId}`, { method: 'DELETE' });
@@ -2910,6 +2935,11 @@
         }
 
         async function deleteCourseAssessmentRow(courseId, rowId) {
+            const a = _courseAssessmentsCache[rowId];
+            if (a && a.linkedCount > 0) {
+                alert(`Cannot delete "${a.Description || 'this assessment'}" because it is linked to ${a.linkedCount} existing assessment record(s).`);
+                return;
+            }
             if (!confirm('Delete this course assessment?')) return;
             try {
                 const res = await fetch(`/api/courses/${courseId}/assessments/${rowId}`, { method: 'DELETE' });

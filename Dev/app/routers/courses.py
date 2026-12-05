@@ -256,6 +256,41 @@ def get_course_detail(course_id: int):
     )
     related = _get_course_related_counts(course_id, (course.get("Course_Name") or "").strip())
 
+    # Precompute linked counts so UI can warn immediately without a confirmation dialog
+    mod_assess_counts = {}
+    for a in assessments:
+        m_no = a.get("Module")
+        if m_no is not None:
+            mod_assess_counts[m_no] = mod_assess_counts.get(m_no, 0) + 1
+    for m in modules:
+        m_num = _extract_module_number(m.get("Module_Name"), m.get("ID"))
+        m["linkedCount"] = mod_assess_counts.get(m_num, 0)
+
+    assess_tables = [
+        "tbl_Reg_Theoretical_Assessments",
+        "tbl_Assessments_SAWNQF5",
+        "tbl_Assessments_CYCW",
+        "tbl_Assessments_CYCWNQF5",
+        "tbl_Assessments_CommDev",
+        "tbl_Assessments_Custom",
+    ]
+    assess_usage = {}
+    for tbl in assess_tables:
+        has_type = query_one(
+            "SELECT 1 AS ok FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = ? AND COLUMN_NAME = 'Assessment_Type'",
+            [tbl],
+        )
+        if has_type:
+            rows = query_all(
+                f"SELECT Assessment_Type, COUNT(*) AS cnt FROM dbo.[{tbl}] WHERE Course = ? AND Assessment_Type IS NOT NULL GROUP BY Assessment_Type",
+                [course_id],
+            )
+            for r in rows:
+                at = r.get("Assessment_Type")
+                assess_usage[at] = assess_usage.get(at, 0) + int(r.get("cnt") or 0)
+    for a in assessments:
+        a["linkedCount"] = assess_usage.get(a["ID"], 0)
+
     return {
         "course": course,
         "modules": modules,
