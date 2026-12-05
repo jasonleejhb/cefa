@@ -1,4 +1,5 @@
 from datetime import date
+import re
 from typing import Any, Dict, Optional
 from fastapi import APIRouter, Body, HTTPException, Query
 from app.db import execute_non_query, get_db_cursor, query_all, query_one
@@ -53,8 +54,86 @@ def _parse_int(val: Any) -> Optional[int]:
         return None
 
 
+def _extract_module_number(module_name: Optional[str], fallback_id: Optional[int] = None) -> Optional[int]:
+    if module_name:
+        m = re.search(r"(\d+)", str(module_name))
+        if m:
+            return int(m.group(1))
+    return fallback_id
+
+
+def _get_course_related_counts(course_id: int, course_name: str) -> dict:
+    """Count intakes, assessments, and invoices related to a course."""
+    intake_tables = [
+        "tbl_Intakes",
+        "tbl_Intakes_SAWNQF5",
+        "tbl_Intakes_CYCW",
+        "tbl_Intakes_CYCWNQF5",
+        "tbl_Intakes_CommDev",
+        "tbl_Intakes_Custom",
+    ]
+    intake_count = 0
+    for tbl in intake_tables:
+        row = query_one(f"SELECT COUNT(*) AS cnt FROM dbo.[{tbl}] WHERE Course_Type = ?", [course_id])
+        intake_count += int(row["cnt"]) if row else 0
+
+    builtin_intake_map = {
+        1: "tbl_Intakes",
+        4: "tbl_Intakes_CommDev",
+        7: "tbl_Intakes_CYCW",
+        8: "tbl_Intakes_SAWNQF5",
+        9: "tbl_Intakes_CYCWNQF5",
+    }
+    if course_id in builtin_intake_map and intake_count == 0:
+        row = query_one(f"SELECT COUNT(*) AS cnt FROM dbo.[{builtin_intake_map[course_id]}]")
+        intake_count += int(row["cnt"]) if row else 0
+
+    assess_tables = [
+        "tbl_Reg_Theoretical_Assessments",
+        "tbl_Assessments_SAWNQF5",
+        "tbl_Assessments_CYCW",
+        "tbl_Assessments_CYCWNQF5",
+        "tbl_Assessments_CommDev",
+        "tbl_Assessments_Custom",
+    ]
+    assess_count = 0
+    for tbl in assess_tables:
+        row = query_one(f"SELECT COUNT(*) AS cnt FROM dbo.[{tbl}] WHERE Course = ?", [course_id])
+        assess_count += int(row["cnt"]) if row else 0
+
+    inv_types = [course_name]
+    if course_id in BUILTIN_COURSE_TO_INVOICE_TYPE:
+        inv_types.append(BUILTIN_COURSE_TO_INVOICE_TYPE[course_id])
+    inv_types = [t for t in inv_types if t]
+
+    invoice_count = 0
+    if inv_types:
+        placeholders = ", ".join(["LOWER(?)"] * len(inv_types))
+        row = query_one(
+            f"SELECT COUNT(*) AS cnt FROM dbo.tbl_Invoicing WHERE LOWER(LTRIM(RTRIM(ISNULL(Intake_Type, '')))) IN ({placeholders})",
+            inv_types,
+        )
+        invoice_count += int(row["cnt"]) if row else 0
+
+    reasons = []
+    if intake_count > 0:
+        reasons.append(f"{intake_count} intake(s)")
+    if assess_count > 0:
+        reasons.append(f"{assess_count} assessment(s)")
+    if invoice_count > 0:
+        reasons.append(f"{invoice_count} invoice(s)")
+
+    return {
+        "intakes": intake_count,
+        "assessments": assess_count,
+        "invoices": invoice_count,
+        "hasRelated": (intake_count + assess_count + invoice_count) > 0,
+        "reasonText": ", ".join(reasons),
+    }
+
+
 def lookup_course_fee_for_dates(course_id: int, start_date: Any, end_date: Any = None) -> Optional[dict]:
-    """Find matching tbl_Course_Fees entry for a course based on intake Start_Date (or End_Date)."""
+    """Find matching Course Fees entry for a course based on intake Start_Date (or End_Date)."""
     ref_date = _parse_date(start_date) or _parse_date(end_date)
     if not course_id or not ref_date:
         return None
@@ -71,7 +150,7 @@ def lookup_course_fee_for_dates(course_id: int, start_date: Any, end_date: Any =
 
 @router.get("")
 def list_courses(search: Optional[str] = Query(None)):
-    """List all courses with module, assessment, and fee counts."""
+    """List all courses with module, assessment, fee counts, and delete eligibility."""
     where_sql = "WHERE 1=1"
     params = []
     if search and search.strip():
@@ -98,8 +177,10 @@ def list_courses(search: Optional[str] = Query(None)):
     items = query_all(sql, params)
     for item in items:
         cid = item["CourseID"]
+        rel = _get_course_related_counts(cid, (item.get("Course_Name") or "").strip())
         item["isBuiltIn"] = cid in BUILTIN_COURSE_IDS
         item["categoryKey"] = None if cid in BUILTIN_COURSE_IDS else (f"course_{cid}" if item.get("Show_In_Menu") else None)
+        item["related"] = rel
     return {"items": items}
 
 
@@ -142,7 +223,7 @@ def create_course(payload: Dict[str, Any] = Body(...)):
 
 @router.get("/{course_id}")
 def get_course_detail(course_id: int):
-    """Get course details along with Modules, Assessments, and Course Fees subforms."""
+    """Get course details along with Modules, Assessments, Course Fees, and related-record flags."""
     course = query_one(
         """
         SELECT
@@ -173,6 +254,7 @@ def get_course_detail(course_id: int):
         "SELECT ID, CourseID, FromDate, ToDate, CourseFee, DepositAmount FROM dbo.tbl_Course_Fees WHERE CourseID = ? ORDER BY FromDate ASC, ID ASC",
         [course_id],
     )
+    related = _get_course_related_counts(course_id, (course.get("Course_Name") or "").strip())
 
     return {
         "course": course,
@@ -180,19 +262,36 @@ def get_course_detail(course_id: int):
         "assessments": assessments,
         "fees": fees,
         "isBuiltIn": course_id in BUILTIN_COURSE_IDS,
+        "related": related,
     }
 
 
 @router.put("/{course_id}")
 def update_course(course_id: int, payload: Dict[str, Any] = Body(...)):
-    """Update course header fields."""
+    """Update course header fields (requires at least one Course Fee and locks Course_Name if related records exist)."""
     existing = query_one("SELECT CourseID, Course_Name FROM dbo.tbl_Courses WHERE CourseID = ?", [course_id])
     if not existing:
         raise HTTPException(status_code=404, detail="Course not found.")
 
-    name = str(payload.get("Course_Name") if "Course_Name" in payload else existing["Course_Name"] or "").strip()
+    fee_row = query_one("SELECT COUNT(*) AS cnt FROM dbo.tbl_Course_Fees WHERE CourseID = ?", [course_id])
+    if not fee_row or int(fee_row["cnt"]) == 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot save course: please capture at least one Course Fee first.",
+        )
+
+    old_name = (existing["Course_Name"] or "").strip()
+    name = str(payload.get("Course_Name") if "Course_Name" in payload else old_name).strip()
     if not name:
         raise HTTPException(status_code=400, detail="Course Name is required.")
+
+    if name.lower() != old_name.lower():
+        rel = _get_course_related_counts(course_id, old_name)
+        if rel["hasRelated"]:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Cannot rename '{old_name}' because related records exist: {rel['reasonText']}.",
+            )
 
     dup = query_one(
         "SELECT CourseID FROM dbo.tbl_Courses WHERE LOWER(LTRIM(RTRIM(Course_Name))) = LOWER(?) AND CourseID <> ?",
@@ -226,73 +325,12 @@ def delete_course(course_id: int):
         raise HTTPException(status_code=404, detail="Course not found.")
 
     course_name = (course.get("Course_Name") or "").strip()
+    rel = _get_course_related_counts(course_id, course_name)
 
-    # 1. Check all intake tables
-    intake_tables = [
-        "tbl_Intakes",
-        "tbl_Intakes_SAWNQF5",
-        "tbl_Intakes_CYCW",
-        "tbl_Intakes_CYCWNQF5",
-        "tbl_Intakes_CommDev",
-        "tbl_Intakes_Custom",
-    ]
-    intake_count = 0
-    for tbl in intake_tables:
-        row = query_one(f"SELECT COUNT(*) AS cnt FROM dbo.[{tbl}] WHERE Course_Type = ?", [course_id])
-        intake_count += int(row["cnt"]) if row else 0
-
-    # Also check dedicated legacy intake table if CourseID is built-in
-    builtin_intake_map = {
-        1: "tbl_Intakes",
-        4: "tbl_Intakes_CommDev",
-        7: "tbl_Intakes_CYCW",
-        8: "tbl_Intakes_SAWNQF5",
-        9: "tbl_Intakes_CYCWNQF5",
-    }
-    if course_id in builtin_intake_map and intake_count == 0:
-        row = query_one(f"SELECT COUNT(*) AS cnt FROM dbo.[{builtin_intake_map[course_id]}]")
-        intake_count += int(row["cnt"]) if row else 0
-
-    # 2. Check all assessment tables
-    assess_tables = [
-        "tbl_Reg_Theoretical_Assessments",
-        "tbl_Assessments_SAWNQF5",
-        "tbl_Assessments_CYCW",
-        "tbl_Assessments_CYCWNQF5",
-        "tbl_Assessments_CommDev",
-        "tbl_Assessments_Custom",
-    ]
-    assess_count = 0
-    for tbl in assess_tables:
-        row = query_one(f"SELECT COUNT(*) AS cnt FROM dbo.[{tbl}] WHERE Course = ?", [course_id])
-        assess_count += int(row["cnt"]) if row else 0
-
-    # 3. Check invoices (by Intake_Type matching Course_Name or built-in invoice type, or IntakeID in custom/legacy intakes)
-    inv_types = [course_name]
-    if course_id in BUILTIN_COURSE_TO_INVOICE_TYPE:
-        inv_types.append(BUILTIN_COURSE_TO_INVOICE_TYPE[course_id])
-    inv_types = [t for t in inv_types if t]
-
-    invoice_count = 0
-    if inv_types:
-        placeholders = ", ".join(["LOWER(?)"] * len(inv_types))
-        row = query_one(
-            f"SELECT COUNT(*) AS cnt FROM dbo.tbl_Invoicing WHERE LOWER(LTRIM(RTRIM(ISNULL(Intake_Type, '')))) IN ({placeholders})",
-            inv_types,
-        )
-        invoice_count += int(row["cnt"]) if row else 0
-
-    if intake_count > 0 or assess_count > 0 or invoice_count > 0:
-        reasons = []
-        if intake_count > 0:
-            reasons.append(f"{intake_count} intake(s)")
-        if assess_count > 0:
-            reasons.append(f"{assess_count} assessment(s)")
-        if invoice_count > 0:
-            reasons.append(f"{invoice_count} invoice(s)")
+    if rel["hasRelated"]:
         raise HTTPException(
             status_code=409,
-            detail=f"Cannot delete '{course_name}' because related records exist: {', '.join(reasons)}.",
+            detail=f"Cannot delete '{course_name}' because related records exist: {rel['reasonText']}.",
         )
 
     with get_db_cursor(commit=True) as cur:
@@ -305,7 +343,7 @@ def delete_course(course_id: int):
 
 
 # ---------------------------------------------------------------------------
-# Subform 1: tbl_Course_Modules
+# Subform 1: Course Modules
 # ---------------------------------------------------------------------------
 @router.post("/{course_id}/modules")
 def add_course_module(course_id: int, payload: Dict[str, Any] = Body(...)):
@@ -357,17 +395,33 @@ def update_course_module(course_id: int, row_id: int, payload: Dict[str, Any] = 
 
 @router.delete("/{course_id}/modules/{row_id}")
 def delete_course_module(course_id: int, row_id: int):
-    affected = execute_non_query(
+    mod = query_one(
+        "SELECT ID, Module_Name FROM dbo.tbl_Course_Modules WHERE ID = ? AND CourseID = ?",
+        [row_id, course_id],
+    )
+    if not mod:
+        raise HTTPException(status_code=404, detail="Module not found.")
+
+    mod_num = _extract_module_number(mod.get("Module_Name"), row_id)
+    linked = query_one(
+        "SELECT COUNT(*) AS cnt FROM dbo.tbl_Course_Assessments WHERE CourseID = ? AND Module = ?",
+        [course_id, mod_num],
+    )
+    if linked and int(linked["cnt"]) > 0:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Cannot delete '{mod.get('Module_Name')}' because it is linked to {linked['cnt']} course assessment(s).",
+        )
+
+    execute_non_query(
         "DELETE FROM dbo.tbl_Course_Modules WHERE ID = ? AND CourseID = ?",
         [row_id, course_id],
     )
-    if affected == 0:
-        raise HTTPException(status_code=404, detail="Module not found.")
     return {"status": "deleted", "ID": row_id}
 
 
 # ---------------------------------------------------------------------------
-# Subform 2: tbl_Course_Assessments
+# Subform 2: Course Assessments
 # ---------------------------------------------------------------------------
 @router.post("/{course_id}/assessments")
 def add_course_assessment(course_id: int, payload: Dict[str, Any] = Body(...)):
@@ -384,6 +438,35 @@ def add_course_assessment(course_id: int, payload: Dict[str, Any] = Body(...)):
         [new_id, course_id, mod_no, desc],
     )
     return {"status": "created", "ID": new_id}
+
+
+@router.post("/{course_id}/assessments/copy-from-modules")
+def copy_modules_to_assessments(course_id: int):
+    """Add all modules from Course Modules into Course Assessments."""
+    modules = query_all(
+        "SELECT ID, Module_Name, Description FROM dbo.tbl_Course_Modules WHERE CourseID = ? ORDER BY Cycle ASC, ID ASC",
+        [course_id],
+    )
+    if not modules:
+        raise HTTPException(status_code=400, detail="No modules exist for this course yet.")
+
+    added = 0
+    for idx, m in enumerate(modules, start=1):
+        mod_num = _extract_module_number(m.get("Module_Name"), idx)
+        desc = (m.get("Description") or m.get("Module_Name") or f"Module {mod_num}").strip()
+        exists = query_one(
+            "SELECT ID FROM dbo.tbl_Course_Assessments WHERE CourseID = ? AND Module = ? AND LOWER(LTRIM(RTRIM(Description))) = LOWER(?)",
+            [course_id, mod_num, desc],
+        )
+        if not exists:
+            new_id = _next_int_id("tbl_Course_Assessments", "ID")
+            execute_non_query(
+                "INSERT INTO dbo.tbl_Course_Assessments (ID, CourseID, Module, Description) VALUES (?, ?, ?, ?)",
+                [new_id, course_id, mod_num, desc],
+            )
+            added += 1
+
+    return {"status": "ok", "added": added}
 
 
 @router.put("/{course_id}/assessments/{row_id}")
@@ -407,17 +490,49 @@ def update_course_assessment(course_id: int, row_id: int, payload: Dict[str, Any
 
 @router.delete("/{course_id}/assessments/{row_id}")
 def delete_course_assessment(course_id: int, row_id: int):
-    affected = execute_non_query(
+    assess_row = query_one(
+        "SELECT ID, Module, Description FROM dbo.tbl_Course_Assessments WHERE ID = ? AND CourseID = ?",
+        [row_id, course_id],
+    )
+    if not assess_row:
+        raise HTTPException(status_code=404, detail="Course assessment not found.")
+
+    assess_tables = [
+        "tbl_Reg_Theoretical_Assessments",
+        "tbl_Assessments_SAWNQF5",
+        "tbl_Assessments_CYCW",
+        "tbl_Assessments_CYCWNQF5",
+        "tbl_Assessments_CommDev",
+        "tbl_Assessments_Custom",
+    ]
+    linked_count = 0
+    for tbl in assess_tables:
+        has_type = query_one(
+            "SELECT 1 AS ok FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = ? AND COLUMN_NAME = 'Assessment_Type'",
+            [tbl],
+        )
+        if has_type:
+            cnt_row = query_one(
+                f"SELECT COUNT(*) AS cnt FROM dbo.[{tbl}] WHERE Course = ? AND Assessment_Type = ?",
+                [course_id, row_id],
+            )
+            linked_count += int(cnt_row["cnt"]) if cnt_row else 0
+
+    if linked_count > 0:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Cannot delete '{assess_row.get('Description')}' because it is linked to {linked_count} existing assessment record(s).",
+        )
+
+    execute_non_query(
         "DELETE FROM dbo.tbl_Course_Assessments WHERE ID = ? AND CourseID = ?",
         [row_id, course_id],
     )
-    if affected == 0:
-        raise HTTPException(status_code=404, detail="Course assessment not found.")
     return {"status": "deleted", "ID": row_id}
 
 
 # ---------------------------------------------------------------------------
-# Subform 3: tbl_Course_Fees (All fields mandatory)
+# Subform 3: Course Fees (All fields mandatory)
 # ---------------------------------------------------------------------------
 def _validate_fee_payload(payload: Dict[str, Any]):
     from_date = _parse_date(payload.get("FromDate"))

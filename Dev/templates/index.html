@@ -2206,12 +2206,18 @@
         }
 
         function closeDetailModal() {
+            if (_activeCourseState.open && _activeCourseState.feeCount === 0) {
+                alert('Please capture at least one Course Fee before closing.');
+                setCourseTab('fees');
+                return;
+            }
             if (!_confirmDiscardLearnerChanges(false)) return;
             if (currentLearnerContext.target && !currentLearnerContext.target.isNested) {
                 currentLearnerContext.isDirty = false;
                 currentLearnerContext.isEditing = false;
                 currentLearnerContext.target = null;
             }
+            _activeCourseState = { open: false, feeCount: 0 };
             document.getElementById('detail-modal').classList.add('hidden');
         }
 
@@ -2264,11 +2270,13 @@
         });
 
         // =========================================================================
-        // 5. COURSES MODULE (frm_Courses + Modules, Assessments & Course Fees)
+        // 5. COURSES MODULE (Courses, Modules, Assessments & Course Fees)
         // =========================================================================
         let _coursesSearchTerm = '';
         let _currentCourseId = null;
         let _currentCourseTab = 'fees';
+        let _activeCourseState = { open: false, feeCount: 0 };
+        let _coursesCache = {};
 
         async function renderCoursesView() {
             const container = document.getElementById('view-content');
@@ -2334,7 +2342,9 @@
                     tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">No courses found.</td></tr>`;
                     return;
                 }
+                _coursesCache = {};
                 tbody.innerHTML = items.map(c => {
+                    _coursesCache[c.CourseID] = c;
                     const menuBadge = c.isBuiltIn
                         ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">Built-in</span>`
                         : (c.Show_In_Menu
@@ -2465,22 +2475,43 @@
             });
         }
 
+        function _extractModuleNum(modName, fallbackNum) {
+            const m = String(modName || '').match(/(\d+)/);
+            return m ? Number(m[1]) : fallbackNum;
+        }
+
+        function _renderModuleOptionsHtml(modules, selectedModNum) {
+            const opts = ['<option value="">-- Select Module --</option>'];
+            (modules || []).forEach((m, idx) => {
+                const num = _extractModuleNum(m.Module_Name, idx + 1);
+                const label = m.Description ? `${m.Module_Name} - ${m.Description}` : (m.Module_Name || `Module ${num}`);
+                const sel = String(num) === String(selectedModNum ?? '') ? 'selected' : '';
+                opts.push(`<option value="${num}" ${sel}>${_escHtml(label)}</option>`);
+            });
+            return opts.join('');
+        }
+
         function renderCourseDetailModal(data, target = null) {
             const c = data.course;
             const fees = data.fees || [];
             const modules = data.modules || [];
             const assessments = data.assessments || [];
+            const related = data.related || { hasRelated: false, reasonText: '' };
+            _coursesCache[c.CourseID] = { ...c, related };
+            _activeCourseState = { open: true, feeCount: fees.length };
+
             target = target || getDetailModalTarget(true);
             target.title.textContent = `${c.Course_Name} (#${c.CourseID})`;
-            target.subtitle.textContent = 'frm_Courses — Course Details, Fees, Modules & Assessments';
+            target.subtitle.textContent = 'Course Details, Fees, Modules & Assessments';
 
             target.body.innerHTML = `
-                <div class="space-y-5 text-xs">
+                <div class="space-y-4 text-xs">
                     <!-- Course Header Form -->
                     <form onsubmit="saveCourseHeader(event, ${c.CourseID})" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
                         <div class="flex items-center justify-between">
-                            <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Course Information (tbl_Courses)</h4>
+                            <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Course Information</h4>
                             <div class="flex items-center space-x-2">
+                                <span id="course-autosave-toast" class="hidden text-[11px] font-bold text-emerald-600">Saved</span>
                                 <button type="button" onclick="deleteCourseRecord(${c.CourseID}, '${_escHtml(c.Course_Name || '').replace(/'/g, "\\'")}')"
                                     class="px-3 py-1.5 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 transition">Delete Course</button>
                                 <button type="submit"
@@ -2489,9 +2520,9 @@
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                             <div class="sm:col-span-2">
-                                <label class="block font-bold text-slate-600 mb-1">Course Name *</label>
-                                <input type="text" name="Course_Name" required value="${_escHtml(c.Course_Name || '')}"
-                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
+                                <label class="block font-bold text-slate-600 mb-1">Course Name * ${related.hasRelated ? '<span class="text-[10px] font-normal text-amber-700">(Locked: related records exist)</span>' : ''}</label>
+                                <input type="text" name="Course_Name" required value="${_escHtml(c.Course_Name || '')}" ${related.hasRelated ? 'readonly' : ''}
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 ${related.hasRelated ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-slate-50'} font-semibold">
                             </div>
                             <div>
                                 <label class="block font-bold text-slate-600 mb-1">Length (Months)</label>
@@ -2535,10 +2566,10 @@
                         </button>
                     </div>
 
-                    <!-- SUBFORM 1: tbl_Course_Fees -->
+                    <!-- SUBFORM 1: Course Fees -->
                     <div data-panel="fees" class="course-subtab-panel ${_currentCourseTab === 'fees' ? '' : 'hidden'} bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
                         <div class="flex items-center justify-between">
-                            <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Course Fees by Date Range (tbl_Course_Fees) — All fields mandatory</h4>
+                            <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Course Fees by Date Range — All fields mandatory</h4>
                         </div>
                         <form onsubmit="addCourseFee(event, ${c.CourseID})" class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                             <div>
@@ -2575,12 +2606,11 @@
                                 <tbody class="divide-y divide-slate-100">
                                     ${fees.length === 0 ? `<tr><td colspan="5" class="p-4 text-center text-slate-400">No fee ranges configured yet.</td></tr>` : fees.map(f => `
                                         <tr id="fee-row-${f.ID}">
-                                            <td class="p-2"><input type="date" id="fee-from-${f.ID}" value="${_dateVal(f.FromDate)}" required class="px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
-                                            <td class="p-2"><input type="date" id="fee-to-${f.ID}" value="${_dateVal(f.ToDate)}" required class="px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
-                                            <td class="p-2"><input type="number" step="0.01" min="0" id="fee-amt-${f.ID}" value="${f.CourseFee ?? ''}" required class="w-28 px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
-                                            <td class="p-2"><input type="number" step="0.01" min="0" id="fee-dep-${f.ID}" value="${f.DepositAmount ?? ''}" required class="w-28 px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
-                                            <td class="p-2 text-right whitespace-nowrap space-x-1">
-                                                <button type="button" onclick="saveCourseFeeRow(${c.CourseID}, ${f.ID})" class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 font-bold hover:bg-emerald-100">Save</button>
+                                            <td class="p-1.5"><input type="date" id="fee-from-${f.ID}" value="${_dateVal(f.FromDate)}" required onchange="saveCourseFeeRow(${c.CourseID}, ${f.ID})" class="px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
+                                            <td class="p-1.5"><input type="date" id="fee-to-${f.ID}" value="${_dateVal(f.ToDate)}" required onchange="saveCourseFeeRow(${c.CourseID}, ${f.ID})" class="px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
+                                            <td class="p-1.5"><input type="number" step="0.01" min="0" id="fee-amt-${f.ID}" value="${f.CourseFee ?? ''}" required onchange="saveCourseFeeRow(${c.CourseID}, ${f.ID})" class="w-28 px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
+                                            <td class="p-1.5"><input type="number" step="0.01" min="0" id="fee-dep-${f.ID}" value="${f.DepositAmount ?? ''}" required onchange="saveCourseFeeRow(${c.CourseID}, ${f.ID})" class="w-28 px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
+                                            <td class="p-1.5 text-right whitespace-nowrap">
                                                 <button type="button" onclick="deleteCourseFeeRow(${c.CourseID}, ${f.ID})" class="px-2.5 py-1 rounded bg-red-50 text-red-600 font-bold hover:bg-red-100">Delete</button>
                                             </td>
                                         </tr>
@@ -2590,39 +2620,36 @@
                         </div>
                     </div>
 
-                    <!-- SUBFORM 2: tbl_Course_Modules -->
+                    <!-- SUBFORM 2: Course Modules -->
                     <div data-panel="modules" class="course-subtab-panel ${_currentCourseTab === 'modules' ? '' : 'hidden'} bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
-                        <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Course Modules (tbl_Course_Modules)</h4>
-                        <form onsubmit="addCourseModule(event, ${c.CourseID})" class="grid grid-cols-1 sm:grid-cols-6 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                            <input type="text" name="Module_Name" required placeholder="Module Name *" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                            <input type="text" name="Description" placeholder="Description" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                            <div class="grid grid-cols-2 gap-1">
-                                <input type="number" name="Cycle" placeholder="Cycle" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                <input type="number" step="0.5" name="Credits" placeholder="Cred" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white">
-                            </div>
-                            <button type="submit" class="py-1.5 px-3 rounded-lg bg-[#C61317] text-white font-bold hover:bg-red-700">+ Add</button>
+                        <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Course Modules</h4>
+                        <form onsubmit="addCourseModule(event, ${c.CourseID})" class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                            <input type="text" name="Module_Name" required placeholder="Module Name *" class="w-32 px-2 py-1.5 rounded-lg border border-slate-200 bg-white">
+                            <input type="text" name="Description" placeholder="Description" class="flex-1 min-w-[180px] px-2 py-1.5 rounded-lg border border-slate-200 bg-white">
+                            <input type="number" name="Cycle" placeholder="Cycle" class="w-16 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-center">
+                            <input type="number" step="0.5" name="Credits" placeholder="Credits" class="w-16 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-center">
+                            <button type="submit" class="py-1.5 px-3 rounded-lg bg-[#C61317] text-white font-bold hover:bg-red-700 whitespace-nowrap">+ Add</button>
                         </form>
                         <div class="overflow-x-auto max-h-64">
                             <table class="w-full text-left border-collapse">
                                 <thead class="bg-slate-100 text-slate-600">
                                     <tr>
-                                        <th class="p-2">Module</th>
-                                        <th class="p-2">Description</th>
-                                        <th class="p-2 text-center">Cycle</th>
-                                        <th class="p-2 text-center">Credits</th>
-                                        <th class="p-2 text-right">Actions</th>
+                                        <th class="px-1.5 py-2 w-32">Module</th>
+                                        <th class="px-1.5 py-2">Description</th>
+                                        <th class="px-1.5 py-2 text-center w-16">Cycle</th>
+                                        <th class="px-1.5 py-2 text-center w-16">Credits</th>
+                                        <th class="px-1.5 py-2 text-right w-16"></th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
                                     ${modules.length === 0 ? `<tr><td colspan="5" class="p-4 text-center text-slate-400">No modules defined.</td></tr>` : modules.map(m => `
                                         <tr>
-                                            <td class="p-2"><input type="text" id="mod-name-${m.ID}" value="${_escHtml(m.Module_Name || '')}" class="w-full px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
-                                            <td class="p-2"><input type="text" id="mod-desc-${m.ID}" value="${_escHtml(m.Description || '')}" class="w-full px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
-                                            <td class="p-2 text-center"><input type="number" id="mod-cyc-${m.ID}" value="${m.Cycle ?? ''}" class="w-16 px-2 py-1 rounded border border-slate-200 bg-slate-50 text-center"></td>
-                                            <td class="p-2 text-center"><input type="number" step="0.5" id="mod-cred-${m.ID}" value="${m.Credits ?? ''}" class="w-16 px-2 py-1 rounded border border-slate-200 bg-slate-50 text-center"></td>
-                                            <td class="p-2 text-right whitespace-nowrap space-x-1">
-                                                <button type="button" onclick="saveCourseModuleRow(${c.CourseID}, ${m.ID})" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 font-bold">Save</button>
-                                                <button type="button" onclick="deleteCourseModuleRow(${c.CourseID}, ${m.ID})" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold">Delete</button>
+                                            <td class="px-1 py-1"><input type="text" id="mod-name-${m.ID}" value="${_escHtml(m.Module_Name || '')}" onchange="saveCourseModuleRow(${c.CourseID}, ${m.ID})" class="w-full px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
+                                            <td class="px-1 py-1"><input type="text" id="mod-desc-${m.ID}" value="${_escHtml(m.Description || '')}" onchange="saveCourseModuleRow(${c.CourseID}, ${m.ID})" class="w-full px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
+                                            <td class="px-1 py-1 text-center"><input type="number" id="mod-cyc-${m.ID}" value="${m.Cycle ?? ''}" onchange="saveCourseModuleRow(${c.CourseID}, ${m.ID})" class="w-14 px-1 py-1 rounded border border-slate-200 bg-slate-50 text-center"></td>
+                                            <td class="px-1 py-1 text-center"><input type="number" step="0.5" id="mod-cred-${m.ID}" value="${m.Credits ?? ''}" onchange="saveCourseModuleRow(${c.CourseID}, ${m.ID})" class="w-14 px-1 py-1 rounded border border-slate-200 bg-slate-50 text-center"></td>
+                                            <td class="px-1 py-1 text-right whitespace-nowrap">
+                                                <button type="button" onclick="deleteCourseModuleRow(${c.CourseID}, ${m.ID})" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold hover:bg-red-100">Delete</button>
                                             </td>
                                         </tr>
                                     `).join('')}
@@ -2631,31 +2658,41 @@
                         </div>
                     </div>
 
-                    <!-- SUBFORM 3: tbl_Course_Assessments -->
+                    <!-- SUBFORM 3: Course Assessments -->
                     <div data-panel="assessments" class="course-subtab-panel ${_currentCourseTab === 'assessments' ? '' : 'hidden'} bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
-                        <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Course Assessments (tbl_Course_Assessments)</h4>
-                        <form onsubmit="addCourseAssessment(event, ${c.CourseID})" class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                            <input type="number" name="Module" placeholder="Module #" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                            <input type="text" name="Description" required placeholder="Assessment Description *" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                            <button type="submit" class="py-1.5 px-3 rounded-lg bg-[#C61317] text-white font-bold hover:bg-red-700">+ Add</button>
+                        <div class="flex items-center justify-end">
+                            <button type="button" onclick="copyModulesToAssessments(${c.CourseID})"
+                                class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold transition text-xs">
+                                Assessments same as Modules
+                            </button>
+                        </div>
+                        <form onsubmit="addCourseAssessment(event, ${c.CourseID})" class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                            <select name="Module" class="w-48 px-2 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                ${_renderModuleOptionsHtml(modules, '')}
+                            </select>
+                            <input type="text" name="Description" required placeholder="Assessment Description *" class="flex-1 min-w-[200px] px-2 py-1.5 rounded-lg border border-slate-200 bg-white">
+                            <button type="submit" class="py-1.5 px-3 rounded-lg bg-[#C61317] text-white font-bold hover:bg-red-700 whitespace-nowrap">+ Add</button>
                         </form>
                         <div class="overflow-x-auto max-h-64">
                             <table class="w-full text-left border-collapse">
                                 <thead class="bg-slate-100 text-slate-600">
                                     <tr>
-                                        <th class="p-2">Module #</th>
-                                        <th class="p-2">Description</th>
-                                        <th class="p-2 text-right">Actions</th>
+                                        <th class="px-1.5 py-2 w-48">Module</th>
+                                        <th class="px-1.5 py-2">Description</th>
+                                        <th class="px-1.5 py-2 text-right w-16"></th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
                                     ${assessments.length === 0 ? `<tr><td colspan="3" class="p-4 text-center text-slate-400">No course assessments defined.</td></tr>` : assessments.map(a => `
                                         <tr>
-                                            <td class="p-2"><input type="number" id="cass-mod-${a.ID}" value="${a.Module ?? ''}" class="w-20 px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
-                                            <td class="p-2"><input type="text" id="cass-desc-${a.ID}" value="${_escHtml(a.Description || '')}" class="w-full px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
-                                            <td class="p-2 text-right whitespace-nowrap space-x-1">
-                                                <button type="button" onclick="saveCourseAssessmentRow(${c.CourseID}, ${a.ID})" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 font-bold">Save</button>
-                                                <button type="button" onclick="deleteCourseAssessmentRow(${c.CourseID}, ${a.ID})" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold">Delete</button>
+                                            <td class="px-1 py-1">
+                                                <select id="cass-mod-${a.ID}" onchange="saveCourseAssessmentRow(${c.CourseID}, ${a.ID})" class="w-48 px-2 py-1 rounded border border-slate-200 bg-slate-50">
+                                                    ${_renderModuleOptionsHtml(modules, a.Module)}
+                                                </select>
+                                            </td>
+                                            <td class="px-1 py-1"><input type="text" id="cass-desc-${a.ID}" value="${_escHtml(a.Description || '')}" onchange="saveCourseAssessmentRow(${c.CourseID}, ${a.ID})" class="w-full px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
+                                            <td class="px-1 py-1 text-right whitespace-nowrap">
+                                                <button type="button" onclick="deleteCourseAssessmentRow(${c.CourseID}, ${a.ID})" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold hover:bg-red-100">Delete</button>
                                             </td>
                                         </tr>
                                     `).join('')}
@@ -2668,8 +2705,20 @@
             lucide.createIcons();
         }
 
+        function _flashCourseSavedToast() {
+            const toast = document.getElementById('course-autosave-toast');
+            if (!toast) return;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 1800);
+        }
+
         async function saveCourseHeader(e, courseId) {
             e.preventDefault();
+            if (_activeCourseState.feeCount === 0) {
+                alert('Please capture at least one Course Fee before saving.');
+                setCourseTab('fees');
+                return;
+            }
             const form = e.target;
             const payload = {};
             new FormData(form).forEach((v, k) => { payload[k] = v; });
@@ -2685,18 +2734,25 @@
                 if (!res.ok) throw new Error(data.detail || 'Update failed');
                 await loadDynamicIntakeCategories();
                 if (currentView === 'courses') loadCoursesData();
-                viewCourseDetail(courseId);
+                await viewCourseDetail(courseId);
+                _flashCourseSavedToast();
             } catch (err) {
                 alert('Error saving course: ' + err.message);
             }
         }
 
         async function deleteCourseRecord(courseId, courseName) {
+            const cached = _coursesCache[courseId];
+            if (cached && cached.related && cached.related.hasRelated) {
+                alert(`Cannot delete "${courseName}" because related records exist: ${cached.related.reasonText}.`);
+                return;
+            }
             if (!confirm(`Are you sure you want to delete course "${courseName}"?`)) return;
             try {
                 const res = await fetch(`/api/courses/${courseId}`, { method: 'DELETE' });
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(data.detail || 'Delete failed');
+                _activeCourseState = { open: false, feeCount: 0 };
                 closeDetailModal();
                 await loadDynamicIntakeCategories();
                 if (currentView === 'category' && currentCategory === `course_${courseId}`) {
@@ -2743,9 +2799,10 @@
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || 'Failed to update fee');
-                viewCourseDetail(courseId, 'fees');
+                _flashCourseSavedToast();
             } catch (err) {
                 alert(err.message);
+                viewCourseDetail(courseId, 'fees');
             }
         }
 
@@ -2791,8 +2848,11 @@
                     body: JSON.stringify(payload)
                 });
                 if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+                _flashCourseSavedToast();
+            } catch (err) {
+                alert(err.message);
                 viewCourseDetail(courseId, 'modules');
-            } catch (err) { alert(err.message); }
+            }
         }
 
         async function deleteCourseModuleRow(courseId, rowId) {
@@ -2802,6 +2862,16 @@
                 if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
                 if (currentView === 'courses') loadCoursesData();
                 viewCourseDetail(courseId, 'modules');
+            } catch (err) { alert(err.message); }
+        }
+
+        async function copyModulesToAssessments(courseId) {
+            if (!confirm('The system will add all modules from the Modules tab to Course Assessments. Do you want to continue?')) return;
+            try {
+                const res = await fetch(`/api/courses/${courseId}/assessments/copy-from-modules`, { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Failed');
+                viewCourseDetail(courseId, 'assessments');
             } catch (err) { alert(err.message); }
         }
 
@@ -2832,8 +2902,11 @@
                     body: JSON.stringify(payload)
                 });
                 if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+                _flashCourseSavedToast();
+            } catch (err) {
+                alert(err.message);
                 viewCourseDetail(courseId, 'assessments');
-            } catch (err) { alert(err.message); }
+            }
         }
 
         async function deleteCourseAssessmentRow(courseId, rowId) {
@@ -3502,9 +3575,9 @@
                 if (data.found && data.fee) {
                     if (feeInput) feeInput.value = data.fee.CourseFee;
                     if (depInput) depInput.value = data.fee.DepositAmount;
-                    if (hint) hint.textContent = `Applied from tbl_Course_Fees (${_dateVal(data.fee.FromDate)} to ${_dateVal(data.fee.ToDate)})`;
+                    if (hint) hint.textContent = `Applied from Course Fees (${_dateVal(data.fee.FromDate)} to ${_dateVal(data.fee.ToDate)})`;
                 } else {
-                    if (hint) hint.textContent = 'No matching date range in tbl_Course_Fees';
+                    if (hint) hint.textContent = 'No matching date range in Course Fees';
                 }
             } catch (err) {
                 console.error(err);
