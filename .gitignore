@@ -1,0 +1,29 @@
+# MS Access Databases
+*.accdb
+*.laccdb
+*.mdb
+*.ldb
+
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Private keys, certificates, binaries, and tokens
+*.pem
+*.key
+*.exe
+duckdns_token.txt
+*.env
+.env
+
+# Logs and temporary files
+scratch/
+*.log
+caddy_access.log
+duckdns.log
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store

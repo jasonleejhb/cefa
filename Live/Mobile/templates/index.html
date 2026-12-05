@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CEFA Serenity 2.0 Mobile</title>
+    <!-- Web Tab Favicon & Mobile Touch Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon.png?v=3">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3">
+    <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=3">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=3">
+    <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/static/apple-touch-icon.png?v=3">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <link rel="manifest" href="/manifest.json?v=3">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CEFA Serenity">
+    <meta name="theme-color" content="#C61317">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cefa: {
+                            red: '#C61317',
+                            redhover: '#a81014',
+                            redlight: '#fee2e2',
+                            dark: '#111827',
+                            darker: '#0b0f17',
+                            surface: '#1e293b',
+                            graybg: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Chart.js DataLabels Plugin CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <!-- SheetJS (XLSX Export) CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+            color: #111827;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #mobile-drawer {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #drawer-backdrop {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .cat-tab-active {
+            background-color: #C61317;
+            color: white;
+            font-weight: 700;
+        }
+        .cat-tab-inactive {
+            background-color: #ffffff;
+            color: #4b5563;
+            border: 1px solid #e2e8f0;
+        }
+        .chart-touch-container {
+            position: relative;
+            height: 230px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex flex-col h-screen overflow-hidden antialiased select-none">
+
+    <!-- ========================================================================= -->
+    <!-- MOBILE LOGIN MODAL -->
+    <!-- ========================================================================= -->
+    <div id="mobile-login-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 transition-all">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-2 bg-[#C61317]"></div>
+            
+            <div class="text-center mb-5">
+                <div class="inline-flex p-2.5 bg-white rounded-xl shadow border border-slate-100 mb-2">
+                    <img src="/static/images/logo.jpg" alt="CEFA Logo" class="h-12 w-auto object-contain" onerror="this.src='/static/logo.jpg'">
+                </div>
+                <h1 class="text-xl font-black text-slate-900 tracking-tight leading-tight">Continuing Education for Africa</h1>
+                <p class="text-xs font-bold text-[#C61317] uppercase tracking-wider mt-0.5">Serenity 2.0 Mobile</p>
+            </div>
+
+            <div id="login-error" class="hidden mb-3 p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-700"></div>
+
+            <form id="login-form" class="space-y-3.5" onsubmit="handleMobileLogin(event)">
+                <div>
+                    <label for="login-username" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">Select Username</label>
+                    <div class="relative">
+                        <input list="users-datalist" id="login-username" name="username" required autocomplete="off"
+                            placeholder="Type or select name..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C61317] text-sm bg-slate-50 font-medium text-slate-900">
+                        <datalist id="users-datalist"></datalist>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">Password</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" name="password" required
+                            placeholder="Enter password..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C61317] text-sm bg-slate-50 font-medium text-slate-900">
+                    </div>
+                </div>
+
+                <button type="submit" id="login-btn"
+                    class="w-full py-3 px-4 rounded-xl text-sm font-bold text-white bg-[#C61317] active:bg-[#a81014] shadow-md shadow-red-600/20 transition flex items-center justify-center space-x-2">
+                    <span>Sign In</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+            
+            <div class="mt-4 pt-3 border-t border-slate-100 text-center">
+                <a href="/?nomobile=1" class="text-xs font-semibold text-slate-500 hover:text-slate-900">Switch to Desktop Version</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE-OUT NAVIGATION DRAWER & BACKDROP (Image 2) -->
+    <!-- ========================================================================= -->
+    <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <aside id="mobile-drawer" class="fixed top-0 bottom-0 left-0 w-4/5 max-w-xs bg-[#111827] text-slate-300 z-50 flex flex-col shadow-2xl -translate-x-full border-r border-slate-800">
+        <!-- Drawer Header with Logo & Brand -->
+        <div class="p-4 border-b border-slate-800 bg-[#0b0f17] flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white p-1 rounded-lg flex-shrink-0">
+                    <img src="/static/images/logo.jpg" alt="CEFA" class="h-8 w-auto object-contain" onerror="this.src='/static/logo.jpg'">
+                </div>
+                <div>
+                    <div class="text-sm font-black text-[#C61317] uppercase tracking-wider">Serenity 2.0</div>
+                    <div class="text-[10px] text-slate-400">Mobile Edition</div>
+                </div>
+            </div>
+            <button onclick="toggleDrawer(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- User Profile Pill in Drawer -->
+        <div class="px-4 py-3 bg-slate-900/80 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5 overflow-hidden">
+                <div id="drawer-user-avatar" class="w-8 h-8 rounded-full bg-[#C61317] text-white font-bold flex items-center justify-center text-xs flex-shrink-0">
+                    A
+                </div>
+                <div class="truncate">
+                    <div id="drawer-user-name" class="text-xs font-bold text-white truncate">Admin</div>
+                    <div id="drawer-user-role" class="text-[10px] text-slate-400 truncate">Administrator</div>
+                </div>
+            </div>
+            <button onclick="logoutMobile()" title="Sign Out" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Scrollable Navigation Items -->
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-xs font-medium">
+            <!-- 1. Dashboard -->
+            <button onclick="navigateToMobile('dashboard')" id="m-nav-dashboard"
+                class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-300 active:bg-slate-800 text-left font-semibold">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-400"></i>
+                <span>Dashboard</span>
+            </button>
+
+            <!-- 2. Heading: Intakes & Assessments -->
+            <div class="pt-3 pb-1 px-3">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Intakes & Assessments</span>
+            </div>
+
+            <button onclick="navigateToMobileCategory('saw')" id="m-nav-saw"
+                class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-300 active:bg-slate-800 text-left">
+                <i data-lucide="users" class="w-4 h-4 text-slate-400"></i>
+                <span>SAW</span>
+            </button>
+
+            <button onclick="navigateToMobileCategory('sawnqf5')" id="m-nav-sawnqf5"
+                class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-300 active:bg-slate-800 text-left">
+                <i data-lucide="award" class="w-4 h-4 text-slate-400"></i>
+                <span>SAW NQF5</span>
+            </button>
+
+            <button onclick="navigateToMobileCategory('cycw')" id="m-nav-cycw"
+                class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-300 active:bg-slate-800 text-left">
+                <i data-lucide="smile" class="w-4 h-4 text-slate-400"></i>
+                <span>CYCW</span>
+            </button>
+
+            <button onclick="navigateToMobileCategory('cycwnqf5')" id="m-nav-cycwnqf5"
+                class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-300 active:bg-slate-800 text-left">
+                <i data-lucide="sparkles" class="w-4 h-4 text-slate-400"></i>
+                <span>CYCW NQF5</span>
+            </button>
+
+            <button onclick="navigateToMobileCategory('commdev')" id="m-nav-commdev"
+                class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-300 active:bg-slate-800 text-left">
+                <i data-lucide="globe" class="w-4 h-4 text-slate-400"></i>
+                <span>Community Development</span>
+            </button>
+
+            <!-- 3. Finance: Invoicing -->
+            <div class="pt-3 pb-1 px-3">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Finance</span>
+            </div>
+            <button onclick="navigateToMobile('invoicing')" id="m-nav-invoicing"
+                class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-300 active:bg-slate-800 text-left font-semibold">
+                <i data-lucide="receipt" class="w-4 h-4 text-slate-400"></i>
+                <span>Invoicing</span>
+            </button>
+
+            <!-- 4. Students: Learners -->
+            <div class="pt-3 pb-1 px-3">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Students</span>
+            </div>
+            <button onclick="navigateToMobile('learners')" id="m-nav-learners"
+                class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-300 active:bg-slate-800 text-left font-semibold">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-slate-400"></i>
+                <span>Learners</span>
+            </button>
+
+            <!-- 5. Future Modules -->
+            <div class="pt-3 pb-1 px-3">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Management & Admin</span>
+            </div>
+            <button onclick="openMobilePlaceholder('Clients & Funders')" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 active:bg-slate-800 text-left">
+                <i data-lucide="briefcase" class="w-4 h-4 text-slate-500"></i>
+                <span>Clients & Funders</span>
+            </button>
+            <button onclick="openMobilePlaceholder('Facilitators')" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 active:bg-slate-800 text-left">
+                <i data-lucide="user-check" class="w-4 h-4 text-slate-500"></i>
+                <span>Facilitators</span>
+            </button>
+            <button onclick="openMobilePlaceholder('Mentors')" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 active:bg-slate-800 text-left">
+                <i data-lucide="heart-handshake" class="w-4 h-4 text-slate-500"></i>
+                <span>Mentors</span>
+            </button>
+            <button onclick="openMobilePlaceholder('Assessors')" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 active:bg-slate-800 text-left">
+                <i data-lucide="clipboard-check" class="w-4 h-4 text-slate-500"></i>
+                <span>Assessors</span>
+            </button>
+            <button onclick="openMobilePlaceholder('Courses')" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 active:bg-slate-800 text-left">
+                <i data-lucide="book-open" class="w-4 h-4 text-slate-500"></i>
+                <span>Courses</span>
+            </button>
+            <button onclick="openMobilePlaceholder('Reporting')" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 active:bg-slate-800 text-left">
+                <i data-lucide="bar-chart-2" class="w-4 h-4 text-slate-500"></i>
+                <span>Reporting</span>
+            </button>
+            <button onclick="openMobilePlaceholder('Administration')" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 active:bg-slate-800 text-left">
+                <i data-lucide="settings" class="w-4 h-4 text-slate-500"></i>
+                <span>Administration</span>
+            </button>
+        </nav>
+
+        <!-- Drawer Footer -->
+        <div class="p-3 border-t border-slate-800 bg-[#0b0f17] flex flex-col space-y-2">
+            <a href="/?nomobile=1" class="flex items-center justify-center space-x-2 py-2 px-3 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold">
+                <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+                <span>Switch to Desktop View</span>
+            </a>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 px-1">
+                <span>Serenity 2.0 • Mobile</span>
+                <span class="inline-flex items-center space-x-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Connected</span>
+                </span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ========================================================================= -->
+    <!-- TOP APP BAR (Styled matching Image 2 with 3 horizontal lines) -->
+    <!-- ========================================================================= -->
+    <header class="bg-[#111827] text-white px-3 py-2.5 flex items-center justify-between shadow-md z-30 flex-shrink-0 border-b border-slate-800">
+        <!-- Left: 3-line Hamburger Menu Button (Image 2) -->
+        <button onclick="toggleDrawer(true)" id="mobile-hamburger-btn" aria-label="Open Navigation Menu"
+            class="p-2 -ml-1 rounded-xl text-slate-200 active:bg-slate-800 focus:outline-none flex items-center justify-center">
+            <svg class="w-6 h-6 stroke-current stroke-2" fill="none" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <line x1="4" y1="6" x2="20" y2="6"></line>
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+                <line x1="4" y1="18" x2="20" y2="18"></line>
+            </svg>
+        </button>
+
+        <!-- Center: Screen Title & Logo Badge -->
+        <div class="flex-1 px-2 flex items-center space-x-2 overflow-hidden">
+            <div class="bg-white p-0.5 rounded flex-shrink-0">
+                <img src="/static/images/logo.jpg" alt="Logo" class="h-5 w-auto object-contain" onerror="this.src='/static/logo.jpg'">
+            </div>
+            <h1 id="mobile-header-title" class="text-sm font-black text-white tracking-tight truncate">Executive Dashboard</h1>
+        </div>
+
+        <!-- Right: Actions (Refresh & User Profile) -->
+        <div class="flex items-center space-x-1.5">
+            <button onclick="refreshMobileCurrentView()" title="Refresh" class="p-2 rounded-xl text-slate-300 active:bg-slate-800">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+            <button onclick="toggleDrawer(true)" class="w-7 h-7 rounded-full bg-[#C61317] text-white font-bold flex items-center justify-center text-xs shadow-sm" id="top-mobile-avatar">
+                A
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- MAIN SCROLLABLE CONTENT VIEW CONTAINER -->
+    <!-- ========================================================================= -->
+    <main id="mobile-content" class="flex-1 overflow-y-auto p-3 space-y-3 pb-20">
+
+        <!-- --------------------------------------------------------------------- -->
+        <!-- VIEW 1: DASHBOARD -->
+        <!-- --------------------------------------------------------------------- -->
+        <div id="view-dashboard" class="space-y-3">
+            
+            <!-- Date Filter Card -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="calendar" class="w-4 h-4 text-[#C61317]"></i>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Metrics Period</span>
+                    </div>
+                    <span id="mobile-date-badge" class="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full"></span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 mb-2.5">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase">From</label>
+                        <input type="date" id="m-date-from" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-medium focus:ring-1 focus:ring-[#C61317] bg-slate-50">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase">To</label>
+                        <input type="date" id="m-date-to" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-medium focus:ring-1 focus:ring-[#C61317] bg-slate-50">
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-1.5">
+                    <button onclick="setMobileDatePreset('this_month')" class="flex-1 py-1 px-2 rounded-lg bg-slate-100 active:bg-slate-200 text-[11px] font-semibold text-slate-700">This Month</button>
+                    <button onclick="setMobileDatePreset('last_month')" class="flex-1 py-1 px-2 rounded-lg bg-slate-100 active:bg-slate-200 text-[11px] font-semibold text-slate-700">Last Month</button>
+                    <button onclick="setMobileDatePreset('all_time')" class="flex-1 py-1 px-2 rounded-lg bg-slate-100 active:bg-slate-200 text-[11px] font-semibold text-slate-700">All</button>
+                    <button onclick="applyMobileDateFilter()" class="py-1 px-3 rounded-lg bg-[#C61317] active:bg-[#a81014] text-[11px] font-bold text-white shadow-sm flex items-center space-x-1">
+                        <i data-lucide="filter" class="w-3 h-3"></i>
+                        <span>Apply</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Top 3 Metrics Summary Cards (No 1, 2, 3 prefixes) -->
+            <div class="grid grid-cols-3 gap-2">
+                <!-- Intakes Card -->
+                <div class="bg-[#111827] text-white p-3 rounded-2xl shadow-sm border border-slate-800 flex flex-col justify-between">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Intakes</div>
+                    <div class="my-1">
+                        <div id="m-tile-intakes-count" class="text-base font-black text-white">0</div>
+                        <div id="m-tile-intakes-sub" class="text-[9px] text-slate-400 truncate">0 Learners</div>
+                    </div>
+                    <div class="text-[9px] text-red-400 font-semibold truncate">Active Batches</div>
+                </div>
+
+                <!-- Assessments Card -->
+                <div class="bg-[#111827] text-white p-3 rounded-2xl shadow-sm border border-slate-800 flex flex-col justify-between">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Assessments</div>
+                    <div class="my-1">
+                        <div id="m-tile-assess-marked" class="text-base font-black text-emerald-400">0</div>
+                        <div id="m-tile-assess-sub" class="text-[9px] text-slate-400 truncate">0 Pending</div>
+                    </div>
+                    <div class="text-[9px] text-emerald-400 font-semibold truncate">Theory Marks</div>
+                </div>
+
+                <!-- Invoicing / Debtors Card -->
+                <div class="bg-[#111827] text-white p-3 rounded-2xl shadow-sm border border-slate-800 flex flex-col justify-between">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Debtors</div>
+                    <div class="my-1">
+                        <div id="m-tile-inv-count" class="text-base font-black text-amber-400">0</div>
+                        <div id="m-tile-inv-balance" class="text-[9px] text-slate-400 truncate">R 0 OS</div>
+                    </div>
+                    <div class="text-[9px] text-amber-400 font-semibold truncate">Open Balances</div>
+                </div>
+            </div>
+
+            <!-- COLUMN 1 CHARTS: INTAKES -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-6 h-6 rounded-lg bg-red-100 text-[#C61317] flex items-center justify-center font-bold text-xs">
+                            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <h2 class="text-xs font-black text-slate-900 uppercase tracking-wide">Intakes Overview</h2>
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-medium">Tap slice for details</span>
+                </div>
+
+                <!-- Pie Chart: Active Intakes per Category -->
+                <div>
+                    <div class="text-[11px] font-bold text-slate-700 mb-1">Active Intakes by Category</div>
+                    <div class="chart-touch-container">
+                        <canvas id="m-chart-intakes-pie"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bar Chart: Active Learners per Category -->
+                <div class="pt-2 border-t border-slate-100">
+                    <div class="text-[11px] font-bold text-slate-700 mb-1">Learners per Intake Category</div>
+                    <div class="chart-touch-container">
+                        <canvas id="m-chart-intakes-bar"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 2 CHARTS: ASSESSMENTS -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
+                            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <h2 class="text-xs font-black text-slate-900 uppercase tracking-wide">Assessments Progress</h2>
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-medium">Tap bar for details</span>
+                </div>
+
+                <!-- Stacked Bar Chart: Completed vs Pending per Category -->
+                <div>
+                    <div class="text-[11px] font-bold text-slate-700 mb-1">Modules Completed vs Pending</div>
+                    <div class="chart-touch-container">
+                        <canvas id="m-chart-assess-bar"></canvas>
+                    </div>
+                </div>
+
+                <!-- Doughnut Chart: Overall Competency Split -->
+                <div class="pt-2 border-t border-slate-100">
+                    <div class="text-[11px] font-bold text-slate-700 mb-1">Competency Results Matrix</div>
+                    <div class="chart-touch-container">
+                        <canvas id="m-chart-assess-doughnut"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 3 CHARTS: INVOICING / DEBTORS -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs">
+                            <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <h2 class="text-xs font-black text-slate-900 uppercase tracking-wide">Invoicing & Collections</h2>
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-medium">Tap bar for details</span>
+                </div>
+
+                <!-- Summary Totals Pill -->
+                <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
+                    <div>
+                        <div class="text-[9px] font-bold text-slate-500 uppercase">Total Invoiced</div>
+                        <div id="m-inv-total-sum" class="text-xs font-black text-slate-900">R 0,00</div>
+                    </div>
+                    <div>
+                        <div class="text-[9px] font-bold text-red-600 uppercase">Outstanding Balance</div>
+                        <div id="m-inv-balance-sum" class="text-xs font-black text-red-600">R 0,00</div>
+                    </div>
+                </div>
+
+                <!-- Bar Chart: Payments in Date Range -->
+                <div>
+                    <div class="text-[11px] font-bold text-slate-700 mb-1">Payments Received in Range</div>
+                    <div class="chart-touch-container">
+                        <canvas id="m-chart-inv-payments"></canvas>
+                    </div>
+                </div>
+
+                <!-- Doughnut Chart: Paid vs Outstanding -->
+                <div class="pt-2 border-t border-slate-100">
+                    <div class="text-[11px] font-bold text-slate-700 mb-1">Invoiced vs Collections Split</div>
+                    <div class="chart-touch-container">
+                        <canvas id="m-chart-inv-split"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- --------------------------------------------------------------------- -->
+        <!-- VIEW 2: INTAKES & ASSESSMENTS VIEW -->
+        <!-- --------------------------------------------------------------------- -->
+        <div id="view-intakes-assessments" class="hidden space-y-3">
+            
+            <!-- Category Pills Selector -->
+            <div class="flex space-x-2 overflow-x-auto pb-1 no-scrollbar">
+                <button onclick="selectMobileCategory('saw')" id="m-tab-saw" class="cat-tab-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shadow-sm">SAW</button>
+                <button onclick="selectMobileCategory('sawnqf5')" id="m-tab-sawnqf5" class="cat-tab-inactive px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shadow-sm">SAW NQF5</button>
+                <button onclick="selectMobileCategory('cycw')" id="m-tab-cycw" class="cat-tab-inactive px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shadow-sm">CYCW</button>
+                <button onclick="selectMobileCategory('cycwnqf5')" id="m-tab-cycwnqf5" class="cat-tab-inactive px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shadow-sm">CYCW NQF5</button>
+                <button onclick="selectMobileCategory('commdev')" id="m-tab-commdev" class="cat-tab-inactive px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shadow-sm">Comm Dev</button>
+            </div>
+
+            <!-- Segmented Switch: Intake vs Assessments Toggle -->
+            <div class="bg-slate-200 p-1 rounded-xl flex items-center">
+                <button onclick="toggleMobileIntakeAssess('intake')" id="m-toggle-intake" class="flex-1 py-1.5 rounded-lg text-xs font-black bg-[#C61317] text-white shadow-sm transition">
+                    Intakes (<span id="m-badge-intakes-count">0</span>)
+                </button>
+                <button onclick="toggleMobileIntakeAssess('assess')" id="m-toggle-assess" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-700 transition">
+                    Assessments (<span id="m-badge-assess-count">0</span>)
+                </button>
+            </div>
+
+            <!-- Search & Filter Bar -->
+            <div class="flex items-center space-x-2">
+                <div class="relative flex-1">
+                    <input type="text" id="m-intake-search" oninput="filterMobileList()" placeholder="Search records..."
+                        class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-medium focus:ring-1 focus:ring-[#C61317]">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5"></i>
+                </div>
+                <button onclick="exportCurrentMobileTableToExcel()" title="Export to Excel"
+                    class="p-2 rounded-xl bg-emerald-600 active:bg-emerald-700 text-white shadow-sm flex items-center space-x-1 text-xs font-bold">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span>XLSX</span>
+                </button>
+            </div>
+
+            <!-- Dynamic Mobile List Card Container -->
+            <div id="m-records-container" class="space-y-2">
+                <div class="text-center py-8 text-slate-400 text-xs">Loading records...</div>
+            </div>
+
+        </div>
+
+        <!-- --------------------------------------------------------------------- -->
+        <!-- VIEW 3: INVOICING VIEW -->
+        <!-- --------------------------------------------------------------------- -->
+        <div id="view-invoicing" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-black text-slate-900">Invoicing & Debtors</h2>
+                    <p class="text-[10px] text-slate-500">Track invoices, client balances and receipts</p>
+                </div>
+                <button onclick="exportInvoicingToExcel()" class="py-1.5 px-3 rounded-xl bg-emerald-600 active:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1 shadow-sm">
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                    <span>Export XLSX</span>
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="relative">
+                <input type="text" id="m-invoice-search" oninput="filterMobileInvoices()" placeholder="Search invoice #, client, learner..."
+                    class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-medium focus:ring-1 focus:ring-[#C61317]">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5"></i>
+            </div>
+
+            <!-- Invoices Container -->
+            <div id="m-invoices-container" class="space-y-2">
+                <div class="text-center py-8 text-slate-400 text-xs">Loading invoices...</div>
+            </div>
+        </div>
+
+        <!-- --------------------------------------------------------------------- -->
+        <!-- VIEW 4: LEARNERS VIEW -->
+        <!-- --------------------------------------------------------------------- -->
+        <div id="view-learners" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-black text-slate-900">Learners Directory</h2>
+                    <p class="text-[10px] text-slate-500">Student records, ID numbers and contacts</p>
+                </div>
+                <button onclick="exportLearnersToExcel()" class="py-1.5 px-3 rounded-xl bg-emerald-600 active:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1 shadow-sm">
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                    <span>Export XLSX</span>
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="relative">
+                <input type="text" id="m-learner-search" oninput="filterMobileLearners()" placeholder="Search name, ID number, intake..."
+                    class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-medium focus:ring-1 focus:ring-[#C61317]">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5"></i>
+            </div>
+
+            <!-- Learners Container -->
+            <div id="m-learners-container" class="space-y-2">
+                <div class="text-center py-8 text-slate-400 text-xs">Loading learners...</div>
+            </div>
+        </div>
+
+        <!-- --------------------------------------------------------------------- -->
+        <!-- VIEW 5: PLACEHOLDER MODULES -->
+        <!-- --------------------------------------------------------------------- -->
+        <div id="view-placeholder" class="hidden text-center py-12 px-4 space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-red-100 text-[#C61317] flex items-center justify-center shadow-sm">
+                <i id="placeholder-icon" data-lucide="construction" class="w-7 h-7"></i>
+            </div>
+            <div>
+                <h3 id="placeholder-title" class="text-base font-black text-slate-900">Module</h3>
+                <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">This module is scheduled in the roadmap for Continuing Education for Africa.</p>
+            </div>
+            <button onclick="navigateToMobile('dashboard')" class="py-2 px-4 rounded-xl bg-[#111827] text-white text-xs font-bold">
+                Return to Dashboard
+            </button>
+        </div>
+
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- BOTTOM NAVIGATION BAR FOR MOBILE FAST SWITCHING -->
+    <!-- ========================================================================= -->
+    <nav class="bg-white border-t border-slate-200 py-1.5 px-3 flex items-center justify-around fixed bottom-0 left-0 right-0 z-20 shadow-lg">
+        <button onclick="navigateToMobile('dashboard')" id="bnav-dashboard" class="flex flex-col items-center justify-center p-1 text-[#C61317] font-bold">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5">Dashboard</span>
+        </button>
+
+        <button onclick="navigateToMobileCategory('saw')" id="bnav-intakes" class="flex flex-col items-center justify-center p-1 text-slate-500">
+            <i data-lucide="users" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5">Intakes</span>
+        </button>
+
+        <button onclick="navigateToMobile('invoicing')" id="bnav-invoicing" class="flex flex-col items-center justify-center p-1 text-slate-500">
+            <i data-lucide="receipt" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5">Invoicing</span>
+        </button>
+
+        <button onclick="navigateToMobile('learners')" id="bnav-learners" class="flex flex-col items-center justify-center p-1 text-slate-500">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5">Learners</span>
+        </button>
+
+        <button onclick="toggleDrawer(true)" class="flex flex-col items-center justify-center p-1 text-slate-500">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5">Menu</span>
+        </button>
+    </nav>
+
+    <!-- ========================================================================= -->
+    <!-- INTERACTIVE DRILLDOWN MODAL -->
+    <!-- ========================================================================= -->
+    <div id="m-drilldown-modal" class="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center bg-slate-950/75 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-h-[88vh] flex flex-col w-full sm:max-w-3xl sm:mx-auto shadow-2xl border border-slate-200 overflow-hidden">
+            <!-- Modal Header -->
+            <div class="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div>
+                    <h3 id="m-modal-title" class="text-sm font-black text-slate-900">Drilldown Records</h3>
+                    <p id="m-modal-subtitle" class="text-[10px] font-semibold text-[#C61317]">0 Records Loaded</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="exportModalToExcel()" class="py-1 px-2.5 rounded-lg bg-emerald-600 active:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1 shadow-sm">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                        <span>XLSX</span>
+                    </button>
+                    <button onclick="closeMobileDrilldown()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Search -->
+            <div class="p-2 border-b border-slate-200 bg-white">
+                <input type="text" id="m-modal-search" oninput="filterModalRows(this.value)" placeholder="Quick filter rows..."
+                    class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-slate-50 focus:ring-1 focus:ring-[#C61317]">
+            </div>
+
+            <!-- Modal Body (Responsive Scrollable Table) -->
+            <div class="p-3 overflow-y-auto flex-1 text-xs">
+                <div class="overflow-x-auto min-h-[150px]">
+                    <table class="w-full text-left border-collapse" id="m-modal-table">
+                        <thead class="bg-slate-900 text-white text-[10px] uppercase font-bold sticky top-0">
+                            <tr id="m-modal-table-headers"></tr>
+                        </thead>
+                        <tbody id="m-modal-table-body" class="divide-y divide-slate-100 text-slate-800 font-medium"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-[11px]">
+                <span id="m-modal-record-count" class="text-slate-500 font-medium">0 rows</span>
+                <button onclick="closeMobileDrilldown()" class="py-1.5 px-4 rounded-xl bg-slate-800 text-white font-bold">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- APPLICATION JAVASCRIPT LOGIC -->
+    <!-- ========================================================================= -->
+    <script>
+        // Register ChartDataLabels plugin
+        if (typeof ChartDataLabels !== 'undefined') {
+            Chart.register(ChartDataLabels);
+        }
+
+        // Global Application State
+        const AppState = {
+            user: null,
+            currentView: 'dashboard',
+            selectedCategory: 'saw',
+            intakeAssessToggle: 'intake', // 'intake' or 'assess'
+            dateFrom: '',
+            dateTo: '',
+            currentRecords: [],
+            modalRawRows: [],
+            modalFilteredRows: [],
+            modalColumns: [],
+            charts: {}
+        };
+
+        // Category configurations
+        const CATEGORIES = {
+            'saw': { label: 'SAW', name: 'Social Auxiliary Worker (SAW)', color: '#C61317' },
+            'sawnqf5': { label: 'SAW NQF5', name: 'SAW NQF Level 5', color: '#1e293b' },
+            'cycw': { label: 'CYCW', name: 'Child & Youth Care Work', color: '#2563eb' },
+            'cycwnqf5': { label: 'CYCW NQF5', name: 'CYCW NQF Level 5', color: '#059669' },
+            'commdev': { label: 'Community Development', name: 'Community Development', color: '#d97706' }
+        };
+
+        // Format Currency Helper
+        function formatCurrency(num) {
+            if (num === null || num === undefined || isNaN(num)) return 'R 0,00';
+            return 'R ' + Number(num).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Initialize App on DOM Loaded
+        document.addEventListener('DOMContentLoaded', async () => {
+            initDefaultDates();
+            await loadUserList();
+            checkUserSession();
+            lucide.createIcons();
+        });
+
+        // Date Defaults: 1st of previous month to last day of current month
+        function initDefaultDates() {
+            const now = new Date();
+            const prevMonthFirst = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+            const currentMonthLast = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+            AppState.dateFrom = formatDateYMD(prevMonthFirst);
+            AppState.dateTo = formatDateYMD(currentMonthLast);
+
+            const fromInput = document.getElementById('m-date-from');
+            const toInput = document.getElementById('m-date-to');
+            if (fromInput) fromInput.value = AppState.dateFrom;
+            if (toInput) toInput.value = AppState.dateTo;
+
+            updateDateBadge();
+        }
+
+        function formatDateYMD(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function updateDateBadge() {
+            const b = document.getElementById('mobile-date-badge');
+            if (b) b.innerText = `${AppState.dateFrom} → ${AppState.dateTo}`;
+        }
+
+        function setMobileDatePreset(preset) {
+            const now = new Date();
+            if (preset === 'this_month') {
+                const first = new Date(now.getFullYear(), now.getMonth(), 1);
+                const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                AppState.dateFrom = formatDateYMD(first);
+                AppState.dateTo = formatDateYMD(last);
+            } else if (preset === 'last_month') {
+                const first = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                const last = new Date(now.getFullYear(), now.getMonth(), 0);
+                AppState.dateFrom = formatDateYMD(first);
+                AppState.dateTo = formatDateYMD(last);
+            } else if (preset === 'all_time') {
+                AppState.dateFrom = '2012-01-01';
+                AppState.dateTo = '2030-12-31';
+            }
+            document.getElementById('m-date-from').value = AppState.dateFrom;
+            document.getElementById('m-date-to').value = AppState.dateTo;
+            applyMobileDateFilter();
+        }
+
+        function applyMobileDateFilter() {
+            const f = document.getElementById('m-date-from').value;
+            const t = document.getElementById('m-date-to').value;
+            if (f) AppState.dateFrom = f;
+            if (t) AppState.dateTo = t;
+            updateDateBadge();
+            loadMobileDashboard();
+        }
+
+        // Authentication Handlers
+        async function loadUserList() {
+            try {
+                const res = await fetch('/api/auth/users');
+                if (!res.ok) return;
+                const users = await res.json();
+                const datalist = document.getElementById('users-datalist');
+                if (datalist) {
+                    datalist.innerHTML = users.map(u => `<option value="${u.First_Name}">${u.First_Name} (${u.Role || 'User'})</option>`).join('');
+                }
+            } catch (e) {
+                console.error('Error fetching users:', e);
+            }
+        }
+
+        function checkUserSession() {
+            const stored = localStorage.getItem('cefa_mobile_user');
+            if (stored) {
+                try {
+                    AppState.user = JSON.parse(stored);
+                    applyUserUI();
+                    document.getElementById('mobile-login-modal').classList.add('hidden');
+                    loadMobileDashboard();
+                    return;
+                } catch (e) {}
+            }
+            document.getElementById('mobile-login-modal').classList.remove('hidden');
+            const userInput = document.getElementById('login-username');
+            if (userInput) userInput.focus();
+        }
+
+        async function handleMobileLogin(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('login-error');
+            errBox.classList.add('hidden');
+
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    AppState.user = data.user;
+                    localStorage.setItem('cefa_mobile_user', JSON.stringify(data.user));
+                    applyUserUI();
+                    document.getElementById('mobile-login-modal').classList.add('hidden');
+                    loadMobileDashboard();
+                } else {
+                    errBox.innerText = data.detail || 'Invalid username or password.';
+                    errBox.classList.remove('hidden');
+                }
+            } catch (err) {
+                errBox.innerText = 'Unable to connect to server.';
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        function applyUserUI() {
+            if (!AppState.user) return;
+            const name = AppState.user.First_Name || 'Admin';
+            const initial = name.charAt(0).toUpperCase();
+            
+            document.getElementById('top-mobile-avatar').innerText = initial;
+            document.getElementById('drawer-user-avatar').innerText = initial;
+            document.getElementById('drawer-user-name').innerText = name;
+            document.getElementById('drawer-user-role').innerText = AppState.user.Role || 'Administrator';
+        }
+
+        function logoutMobile() {
+            localStorage.removeItem('cefa_mobile_user');
+            AppState.user = null;
+            toggleDrawer(false);
+            document.getElementById('mobile-login-modal').classList.remove('hidden');
+        }
+
+        // Drawer Toggle (Image 2)
+        function toggleDrawer(open) {
+            const backdrop = document.getElementById('drawer-backdrop');
+            const drawer = document.getElementById('mobile-drawer');
+            if (open) {
+                drawer.classList.remove('-translate-x-full');
+                backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                backdrop.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+                drawer.classList.add('-translate-x-full');
+                backdrop.classList.add('opacity-0', 'pointer-events-none');
+                backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+            }
+        }
+
+        // Navigation Handlers
+        function navigateToMobile(viewName) {
+            AppState.currentView = viewName;
+            toggleDrawer(false);
+
+            const titles = {
+                'dashboard': 'Executive Dashboard',
+                'invoicing': 'Invoicing & Debtors',
+                'learners': 'Learners Directory'
+            };
+            document.getElementById('mobile-header-title').innerText = titles[viewName] || 'Serenity 2.0';
+
+            ['dashboard', 'intakes-assessments', 'invoicing', 'learners', 'placeholder'].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+
+            const activeEl = document.getElementById(`view-${viewName}`);
+            if (activeEl) activeEl.classList.remove('hidden');
+
+            updateBottomNav(viewName);
+
+            if (viewName === 'dashboard') loadMobileDashboard();
+            else if (viewName === 'invoicing') loadMobileInvoices();
+            else if (viewName === 'learners') loadMobileLearners();
+            lucide.createIcons();
+        }
+
+        function navigateToMobileCategory(catKey) {
+            AppState.selectedCategory = catKey;
+            AppState.currentView = 'intakes-assessments';
+            toggleDrawer(false);
+
+            const cat = CATEGORIES[catKey] || CATEGORIES['saw'];
+            document.getElementById('mobile-header-title').innerText = `${cat.label} - ${AppState.intakeAssessToggle === 'intake' ? 'Intakes' : 'Assessments'}`;
+
+            ['dashboard', 'intakes-assessments', 'invoicing', 'learners', 'placeholder'].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+            document.getElementById('view-intakes-assessments').classList.remove('hidden');
+
+            updateCategoryPillUI(catKey);
+            updateBottomNav('intakes');
+            loadMobileCategoryRecords();
+            lucide.createIcons();
+        }
+
+        function updateBottomNav(activeKey) {
+            ['dashboard', 'intakes', 'invoicing', 'learners'].forEach(k => {
+                const btn = document.getElementById(`bnav-${k}`);
+                if (btn) {
+                    if (k === activeKey || (activeKey === 'intakes-assessments' && k === 'intakes')) {
+                        btn.classList.add('text-[#C61317]', 'font-bold');
+                        btn.classList.remove('text-slate-500');
+                    } else {
+                        btn.classList.remove('text-[#C61317]', 'font-bold');
+                        btn.classList.add('text-slate-500');
+                    }
+                }
+            });
+        }
+
+        function selectMobileCategory(catKey) {
+            navigateToMobileCategory(catKey);
+        }
+
+        function updateCategoryPillUI(catKey) {
+            Object.keys(CATEGORIES).forEach(k => {
+                const pill = document.getElementById(`m-tab-${k}`);
+                if (pill) {
+                    if (k === catKey) {
+                        pill.className = 'cat-tab-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shadow-sm';
+                    } else {
+                        pill.className = 'cat-tab-inactive px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shadow-sm';
+                    }
+                }
+            });
+        }
+
+        function toggleMobileIntakeAssess(mode) {
+            AppState.intakeAssessToggle = mode;
+            const btnIntake = document.getElementById('m-toggle-intake');
+            const btnAssess = document.getElementById('m-toggle-assess');
+
+            if (mode === 'intake') {
+                btnIntake.className = 'flex-1 py-1.5 rounded-lg text-xs font-black bg-[#C61317] text-white shadow-sm transition';
+                btnAssess.className = 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-700 transition';
+            } else {
+                btnAssess.className = 'flex-1 py-1.5 rounded-lg text-xs font-black bg-[#C61317] text-white shadow-sm transition';
+                btnIntake.className = 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-700 transition';
+            }
+
+            const cat = CATEGORIES[AppState.selectedCategory] || CATEGORIES['saw'];
+            document.getElementById('mobile-header-title').innerText = `${cat.label} - ${mode === 'intake' ? 'Intakes' : 'Assessments'}`;
+
+            loadMobileCategoryRecords();
+        }
+
+        function openMobilePlaceholder(name) {
+            AppState.currentView = 'placeholder';
+            toggleDrawer(false);
+            document.getElementById('mobile-header-title').innerText = name;
+
+            ['dashboard', 'intakes-assessments', 'invoicing', 'learners', 'placeholder'].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+            document.getElementById('view-placeholder').classList.remove('hidden');
+            document.getElementById('placeholder-title').innerText = name;
+            lucide.createIcons();
+        }
+
+        function refreshMobileCurrentView() {
+            if (AppState.currentView === 'dashboard') loadMobileDashboard();
+            else if (AppState.currentView === 'intakes-assessments') loadMobileCategoryRecords();
+            else if (AppState.currentView === 'invoicing') loadMobileInvoices();
+            else if (AppState.currentView === 'learners') loadMobileLearners();
+        }
+
+        // =========================================================================
+        // DASHBOARD DATA FETCH & CHARTS
+        // =========================================================================
+        async function loadMobileDashboard() {
+            try {
+                const url = `/api/dashboard/stats?start_date=${encodeURIComponent(AppState.dateFrom)}&end_date=${encodeURIComponent(AppState.dateTo)}`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Stats request failed');
+                const data = await res.json();
+
+                // 1. Update Intakes Summary Tile
+                const totalActiveIntakes = data.intakes?.totalActiveIntakes || 0;
+                const totalActiveLearners = data.intakes?.totalActiveLearners || 0;
+                document.getElementById('m-tile-intakes-count').innerText = totalActiveIntakes.toLocaleString();
+                document.getElementById('m-tile-intakes-sub').innerText = `${totalActiveLearners.toLocaleString()} Learners`;
+
+                // 2. Update Assessments Summary Tile
+                const totalCompleted = data.assessments?.totalCompleted || 0;
+                const totalPending = data.assessments?.totalPending || 0;
+                document.getElementById('m-tile-assess-marked').innerText = totalCompleted.toLocaleString();
+                document.getElementById('m-tile-assess-sub').innerText = `${totalPending.toLocaleString()} Pending`;
+
+                // 3. Update Invoicing Summary Tile
+                const totalInvoices = data.invoicing?.totalInvoices || 0;
+                const totalBalanceOS = data.invoicing?.totalBalanceOS || 0;
+                const totalInvoiced = data.invoicing?.totalInvoiced || 0;
+                document.getElementById('m-tile-inv-count').innerText = totalInvoices.toLocaleString();
+                document.getElementById('m-tile-inv-balance').innerText = `${formatCurrency(totalBalanceOS)} OS`;
+                document.getElementById('m-inv-total-sum').innerText = formatCurrency(totalInvoiced);
+                document.getElementById('m-inv-balance-sum').innerText = formatCurrency(totalBalanceOS);
+
+                renderMobileCharts(data);
+                lucide.createIcons();
+            } catch (err) {
+                console.error('Error loading mobile dashboard:', err);
+            }
+        }
+
+        function renderMobileCharts(data) {
+            const intakesList = data.intakes?.byCategory || [];
+            const assessList = data.assessments?.byCategory || [];
+            const invData = data.invoicing || {};
+
+            const categories = intakesList.map(c => c.category);
+            const colors = ['#C61317', '#1e293b', '#2563eb', '#059669', '#d97706'];
+
+            // 1. Intakes Pie Chart (Active Intakes by Category)
+            const intakesPieData = intakesList.map(c => c.activeIntakes);
+            renderChart('m-chart-intakes-pie', 'doughnut', {
+                labels: categories,
+                datasets: [{
+                    data: intakesPieData,
+                    backgroundColor: colors,
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            }, {
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 600 } } },
+                    datalabels: {
+                        color: '#fff',
+                        font: { weight: 'bold', size: 10 },
+                        formatter: (val) => val > 0 ? val : ''
+                    }
+                },
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const idx = elements[0].index;
+                        openMobileDrilldown('intakes', categories[idx]);
+                    }
+                }
+            });
+
+            // 2. Intakes Bar Chart (Active Learners per Category)
+            const learnersBarData = intakesList.map(c => c.activeLearners);
+            renderChart('m-chart-intakes-bar', 'bar', {
+                labels: categories,
+                datasets: [{
+                    label: 'Active Learners',
+                    data: learnersBarData,
+                    backgroundColor: colors,
+                    borderRadius: 6
+                }]
+            }, {
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        color: '#111827',
+                        font: { weight: 'bold', size: 10 },
+                        formatter: (val) => val > 0 ? val.toLocaleString() : ''
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' }, grace: '15%', ticks: { font: { size: 9 } } },
+                    x: { grid: { display: false }, ticks: { font: { size: 9, weight: 600 } } }
+                },
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const idx = elements[0].index;
+                        openMobileDrilldown('learners', categories[idx]);
+                    }
+                }
+            });
+
+            // 3. Assessments Stacked Bar Chart (Completed vs Pending)
+            const assessCats = assessList.map(c => c.category);
+            const compData = assessList.map(c => c.modulesCompleted);
+            const pendData = assessList.map(c => c.modulesPending);
+            renderChart('m-chart-assess-bar', 'bar', {
+                labels: assessCats,
+                datasets: [
+                    { label: 'Completed', data: compData, backgroundColor: '#059669', borderRadius: 4 },
+                    { label: 'Pending', data: pendData, backgroundColor: '#cbd5e1', borderRadius: 4 }
+                ]
+            }, {
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 600 } } },
+                    datalabels: {
+                        color: '#111827',
+                        font: { weight: 'bold', size: 9 },
+                        formatter: (val) => val > 0 ? val.toLocaleString() : ''
+                    }
+                },
+                scales: {
+                    x: { stacked: true, grid: { display: false }, ticks: { font: { size: 9, weight: 600 } } },
+                    y: { stacked: true, beginAtZero: true, grid: { color: '#f1f5f9' }, grace: '10%', ticks: { font: { size: 9 } } }
+                },
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const datasetIdx = elements[0].datasetIndex;
+                        const idx = elements[0].index;
+                        const filterType = datasetIdx === 0 ? 'completed' : 'pending';
+                        openMobileDrilldown('assessments', assessCats[idx], filterType);
+                    }
+                }
+            });
+
+            // 4. Assessments Doughnut (Competent vs Not Yet Competent)
+            const totalCompetent = data.assessments?.totalCompetent || 0;
+            const totalNYC = data.assessments?.totalNYC || 0;
+            renderChart('m-chart-assess-doughnut', 'doughnut', {
+                labels: ['Competent', 'Not Yet Competent (NYC)'],
+                datasets: [{
+                    data: [totalCompetent, totalNYC],
+                    backgroundColor: ['#059669', '#f59e0b'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            }, {
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 600 } } },
+                    datalabels: {
+                        color: '#fff',
+                        font: { weight: 'bold', size: 10 },
+                        formatter: (val) => val > 0 ? val.toLocaleString() : ''
+                    }
+                },
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const fType = elements[0].index === 0 ? 'competent' : 'nyc';
+                        openMobileDrilldown('assessments', 'all', fType);
+                    }
+                }
+            });
+
+            // 5. Invoicing Payments Bar (Range Payments by Category)
+            const payCats = Object.keys(invData.paymentsByRangeCategory || {});
+            const payVals = Object.values(invData.paymentsByRangeCategory || {});
+            renderChart('m-chart-inv-payments', 'bar', {
+                labels: payCats,
+                datasets: [{
+                    label: 'Payments (R)',
+                    data: payVals,
+                    backgroundColor: '#C61317',
+                    borderRadius: 6
+                }]
+            }, {
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        color: '#111827',
+                        font: { weight: 'bold', size: 9 },
+                        formatter: (val) => val > 0 ? (val >= 1000 ? 'R' + (val / 1000).toFixed(0) + 'k' : 'R' + val) : ''
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f1f5f9' },
+                        grace: '15%',
+                        ticks: { font: { size: 9 }, callback: val => 'R ' + (val >= 1000 ? (val / 1000).toFixed(0) + 'k' : val) }
+                    },
+                    x: { grid: { display: false }, ticks: { font: { size: 8, weight: 600 } } }
+                },
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const idx = elements[0].index;
+                        openMobileDrilldown('payments', payCats[idx]);
+                    }
+                }
+            });
+
+            // 6. Invoicing Collections Split (Paid All Time vs Balance OS)
+            const paidAllTime = invData.totalPaymentsAllTime || 0;
+            const balanceOS = invData.totalBalanceOS || 0;
+            renderChart('m-chart-inv-split', 'doughnut', {
+                labels: ['Payments Received', 'Balance Outstanding'],
+                datasets: [{
+                    data: [paidAllTime, balanceOS],
+                    backgroundColor: ['#059669', '#C61317'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            }, {
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 600 } } },
+                    datalabels: {
+                        color: '#fff',
+                        font: { weight: 'bold', size: 9 },
+                        formatter: (val) => val > 0 ? (val >= 1000000 ? 'R' + (val / 1000000).toFixed(1) + 'M' : 'R' + (val / 1000).toFixed(0) + 'k') : ''
+                    }
+                },
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        if (elements[0].index === 0) openMobileDrilldown('payments', 'all');
+                        else openMobileDrilldown('invoices', 'all', 'balance');
+                    }
+                }
+            });
+        }
+
+        function renderChart(canvasId, type, configData, customOptions = {}) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+
+            if (AppState.charts[canvasId]) {
+                AppState.charts[canvasId].destroy();
+            }
+
+            AppState.charts[canvasId] = new Chart(canvas, {
+                type: type,
+                data: configData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    ...customOptions
+                }
+            });
+        }
+
+        // =========================================================================
+        // DRILLDOWN MODAL & XLSX EXPORT
+        // =========================================================================
+        async function openMobileDrilldown(drillType, category = 'all', filterKey = null) {
+            const modal = document.getElementById('m-drilldown-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.classList.add('opacity-100', 'pointer-events-auto');
+
+            document.getElementById('m-modal-title').innerText = `Loading records...`;
+            document.getElementById('m-modal-subtitle').innerText = `${category} (${drillType})`;
+            document.getElementById('m-modal-table-headers').innerHTML = '';
+            document.getElementById('m-modal-table-body').innerHTML = '<tr><td class="p-6 text-center text-slate-400">Fetching drilldown records from SQL database...</td></tr>';
+            document.getElementById('m-modal-search').value = '';
+
+            try {
+                const params = new URLSearchParams({
+                    drill_type: drillType,
+                    category: category || 'all',
+                    start_date: AppState.dateFrom,
+                    end_date: AppState.dateTo
+                });
+                if (filterKey) params.append('filter_key', filterKey);
+
+                const res = await fetch(`/api/dashboard/drilldown?${params.toString()}`);
+                if (!res.ok) throw new Error('Failed to fetch drilldown');
+                const data = await res.json();
+
+                AppState.modalRawRows = data.rows || [];
+                AppState.modalFilteredRows = [...AppState.modalRawRows];
+                document.getElementById('m-modal-title').innerText = data.title || 'Drilldown Records';
+                document.getElementById('m-modal-subtitle').innerText = `${AppState.modalRawRows.length.toLocaleString()} Records`;
+                document.getElementById('m-modal-record-count').innerText = `${AppState.modalRawRows.length.toLocaleString()} rows`;
+
+                renderModalRows(AppState.modalFilteredRows);
+            } catch (e) {
+                document.getElementById('m-modal-table-body').innerHTML = `<tr><td class="p-6 text-center text-red-500">Error: ${e.message}</td></tr>`;
+            }
+        }
+
+        function renderModalRows(rows) {
+            const thead = document.getElementById('m-modal-table-headers');
+            const tbody = document.getElementById('m-modal-table-body');
+
+            if (!rows || rows.length === 0) {
+                thead.innerHTML = '';
+                tbody.innerHTML = '<tr><td class="p-6 text-center text-slate-400">No records found.</td></tr>';
+                return;
+            }
+
+            const columns = Object.keys(rows[0]);
+            AppState.modalColumns = columns;
+
+            thead.innerHTML = columns.map(c => `<th class="p-2.5 whitespace-nowrap">${c.replace(/_/g, ' ')}</th>`).join('');
+            tbody.innerHTML = rows.map(r => {
+                return `<tr class="hover:bg-slate-50">
+                    ${columns.map(c => {
+                        let val = r[c];
+                        if (val === null || val === undefined) val = '-';
+                        if (typeof val === 'string' && val.includes('T00:00:00')) val = val.split('T')[0];
+                        if (c.toLowerCase().includes('amount') || c.toLowerCase().includes('total') || c.toLowerCase().includes('balance') || c.toLowerCase().includes('paid')) {
+                            if (typeof val === 'number') val = formatCurrency(val);
+                        }
+                        return `<td class="p-2.5 whitespace-nowrap text-slate-700">${val}</td>`;
+                    }).join('')}
+                </tr>`;
+            }).join('');
+        }
+
+        function filterModalRows(query) {
+            const q = query.toLowerCase().trim();
+            if (!q) {
+                AppState.modalFilteredRows = [...AppState.modalRawRows];
+            } else {
+                AppState.modalFilteredRows = AppState.modalRawRows.filter(r => {
+                    return Object.values(r).some(v => v !== null && v !== undefined && String(v).toLowerCase().includes(q));
+                });
+            }
+            document.getElementById('m-modal-record-count').innerText = `${AppState.modalFilteredRows.length.toLocaleString()} rows`;
+            renderModalRows(AppState.modalFilteredRows);
+        }
+
+        function closeMobileDrilldown() {
+            const modal = document.getElementById('m-drilldown-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.classList.remove('opacity-100', 'pointer-events-auto');
+        }
+
+        function exportModalToExcel() {
+            if (!AppState.modalFilteredRows.length) return;
+            const ws = XLSX.utils.json_to_sheet(AppState.modalFilteredRows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Drilldown");
+            XLSX.writeFile(wb, `CEFA_Drilldown_${Date.now()}.xlsx`);
+        }
+
+        // =========================================================================
+        // INTAKES & ASSESSMENTS RECORDS LIST
+        // =========================================================================
+        async function loadMobileCategoryRecords() {
+            const container = document.getElementById('m-records-container');
+            container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">Loading records...</div>';
+
+            const cat = AppState.selectedCategory;
+            const isIntake = AppState.intakeAssessToggle === 'intake';
+            const endpoint = isIntake ? `/api/intakes?category=${cat}&limit=100` : `/api/assessments?category=${cat}&limit=100`;
+
+            try {
+                const res = await fetch(endpoint);
+                if (!res.ok) throw new Error('Fetch failed');
+                const data = await res.json();
+                AppState.currentRecords = data.items || [];
+
+                if (isIntake) {
+                    document.getElementById('m-badge-intakes-count').innerText = data.total || AppState.currentRecords.length;
+                } else {
+                    document.getElementById('m-badge-assess-count').innerText = data.total || AppState.currentRecords.length;
+                }
+
+                renderMobileRecordCards(AppState.currentRecords, isIntake);
+            } catch (e) {
+                container.innerHTML = '<div class="text-center py-8 text-red-500 text-xs">Failed to load records.</div>';
+            }
+        }
+
+        function renderMobileRecordCards(records, isIntake) {
+            const container = document.getElementById('m-records-container');
+            if (!records || !records.length) {
+                container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">No records found.</div>';
+                return;
+            }
+
+            container.innerHTML = records.map(r => {
+                if (isIntake) {
+                    const title = r.Intake_Name || r.Display_Name || 'Intake #' + r.IntakeID;
+                    const learners = r.Active_Learners || r.Learners_Registered || 0;
+                    const start = r.Start_Date ? r.Start_Date.split('T')[0] : 'N/A';
+                    const active = (r.Status || '').toLowerCase() === 'active';
+
+                    return `
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex flex-col space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-slate-900 truncate max-w-[200px]">${title}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                                ${r.Status || 'Active'}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[11px] pt-1.5 border-t border-slate-100">
+                            <div><span class="text-slate-400">Learners:</span> <span class="font-bold text-slate-800">${learners} active</span></div>
+                            <div><span class="text-slate-400">Start:</span> <span class="font-bold text-slate-800">${start}</span></div>
+                        </div>
+                    </div>`;
+                } else {
+                    const intakeTitle = r.Intake_Name || 'Intake #' + r.IntakeID;
+                    const moduleNo = r.ModuleNo ? `Module ${r.ModuleNo}` : 'Assessment';
+                    const comp = r.Competent_1 || 0;
+                    const nyc = r.Not_Yet_Competent_1 || 0;
+                    const markDone = r.Marking_Complete_1 === true || r.Marking_Complete_1 === 1;
+
+                    return `
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex flex-col space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-slate-900 truncate max-w-[190px]">${intakeTitle}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${markDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                ${markDone ? 'Completed' : 'Pending'}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1 text-[11px] pt-1.5 border-t border-slate-100">
+                            <div><span class="text-slate-400">Module:</span> <span class="font-bold text-slate-800">${moduleNo}</span></div>
+                            <div><span class="text-slate-400">Scores:</span> <span class="font-bold text-emerald-600">${comp} Comp</span> / <span class="font-bold text-amber-600">${nyc} NYC</span></div>
+                        </div>
+                    </div>`;
+                }
+            }).join('');
+        }
+
+        function filterMobileList() {
+            const query = document.getElementById('m-intake-search').value.toLowerCase();
+            const isIntake = AppState.intakeAssessToggle === 'intake';
+            const filtered = AppState.currentRecords.filter(r => {
+                return Object.values(r).some(v => v !== null && v !== undefined && String(v).toLowerCase().includes(query));
+            });
+            renderMobileRecordCards(filtered, isIntake);
+        }
+
+        function exportCurrentMobileTableToExcel() {
+            if (!AppState.currentRecords.length) return;
+            const ws = XLSX.utils.json_to_sheet(AppState.currentRecords);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, `${AppState.selectedCategory}_${AppState.intakeAssessToggle}`);
+            XLSX.writeFile(wb, `CEFA_${AppState.selectedCategory}_${AppState.intakeAssessToggle}_${Date.now()}.xlsx`);
+        }
+
+        // =========================================================================
+        // INVOICING LIST & EXPORT
+        // =========================================================================
+        let allInvoices = [];
+        async function loadMobileInvoices() {
+            const container = document.getElementById('m-invoices-container');
+            container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">Loading invoices...</div>';
+
+            try {
+                const res = await fetch('/api/invoicing?limit=100');
+                if (!res.ok) throw new Error('Failed');
+                const data = await res.json();
+                allInvoices = data.items || [];
+                renderMobileInvoices(allInvoices);
+            } catch (e) {
+                container.innerHTML = '<div class="text-center py-8 text-red-500 text-xs">Failed to load invoices.</div>';
+            }
+        }
+
+        function renderMobileInvoices(invoices) {
+            const container = document.getElementById('m-invoices-container');
+            if (!invoices || !invoices.length) {
+                container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">No invoices found.</div>';
+                return;
+            }
+
+            container.innerHTML = invoices.map(inv => {
+                const num = inv.InvoiceID || 'INV';
+                const client = inv.Company_Name || `${inv.Client_First_Name || ''} ${inv.Client_Last_Name || ''}`.trim() || 'Client #' + inv.ClientID;
+                const total = inv.Inv_Total || 0;
+                const paid = inv.Payments_Rec || 0;
+                const os = inv.Balance_OS !== undefined ? inv.Balance_OS : (total - paid);
+
+                let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">Pending</span>';
+                if (inv.Inv_Status === 'Paid in Full' || (os <= 0 && total > 0)) statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Paid</span>';
+                else if (inv.Inv_Status === 'Cancelled') statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">Cancelled</span>';
+
+                return `
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex flex-col space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-1.5 overflow-hidden">
+                            <span class="text-xs font-black text-slate-900">#${num}</span>
+                            <span class="text-[11px] text-slate-600 truncate max-w-[150px] font-semibold">${client}</span>
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    <div class="grid grid-cols-3 gap-1 pt-1.5 border-t border-slate-100 text-center">
+                        <div>
+                            <div class="text-[9px] text-slate-400">Total</div>
+                            <div class="text-xs font-bold text-slate-900">${formatCurrency(total)}</div>
+                        </div>
+                        <div>
+                            <div class="text-[9px] text-slate-400">Paid</div>
+                            <div class="text-xs font-bold text-emerald-600">${formatCurrency(paid)}</div>
+                        </div>
+                        <div>
+                            <div class="text-[9px] text-slate-400">Balance OS</div>
+                            <div class="text-xs font-bold text-red-600">${formatCurrency(os)}</div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function filterMobileInvoices() {
+            const q = document.getElementById('m-invoice-search').value.toLowerCase();
+            const filtered = allInvoices.filter(i => Object.values(i).some(v => v !== null && v !== undefined && String(v).toLowerCase().includes(q)));
+            renderMobileInvoices(filtered);
+        }
+
+        function exportInvoicingToExcel() {
+            if (!allInvoices.length) return;
+            const ws = XLSX.utils.json_to_sheet(allInvoices);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Invoices");
+            XLSX.writeFile(wb, `CEFA_Invoices_${Date.now()}.xlsx`);
+        }
+
+        // =========================================================================
+        // LEARNERS DIRECTORY & EXPORT
+        // =========================================================================
+        let allLearners = [];
+        async function loadMobileLearners() {
+            const container = document.getElementById('m-learners-container');
+            container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">Loading learners...</div>';
+
+            try {
+                const res = await fetch('/api/learners?limit=100');
+                if (!res.ok) throw new Error('Failed');
+                const data = await res.json();
+                allLearners = data.items || [];
+                renderMobileLearners(allLearners);
+            } catch (e) {
+                container.innerHTML = '<div class="text-center py-8 text-red-500 text-xs">Failed to load learners.</div>';
+            }
+        }
+
+        function renderMobileLearners(learners) {
+            const container = document.getElementById('m-learners-container');
+            if (!learners || !learners.length) {
+                container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">No learners found.</div>';
+                return;
+            }
+
+            container.innerHTML = learners.map(l => {
+                const name = `${l.Title ? l.Title + ' ' : ''}${l.First_Name || ''} ${l.Last_Name || ''}`.trim() || 'Learner #' + l.LearnerID;
+                const idNum = l.ID_Number || 'N/A';
+                const cell = l.Cell || 'N/A';
+                const email = l.Learner_Email_Address || '';
+
+                return `
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex flex-col space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-slate-900 truncate max-w-[190px]">${name}</span>
+                        <span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full font-mono">${idNum}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1 pt-1.5 border-t border-slate-100 text-[11px]">
+                        <div><span class="text-slate-400">Cell:</span> <span class="font-bold text-slate-700">${cell}</span></div>
+                        <div class="truncate"><span class="text-slate-400">Email:</span> <span class="font-bold text-slate-700 truncate">${email || 'N/A'}</span></div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function filterMobileLearners() {
+            const q = document.getElementById('m-learner-search').value.toLowerCase();
+            const filtered = allLearners.filter(l => Object.values(l).some(v => v !== null && v !== undefined && String(v).toLowerCase().includes(q)));
+            renderMobileLearners(filtered);
+        }
+
+        function exportLearnersToExcel() {
+            if (!allLearners.length) return;
+            const ws = XLSX.utils.json_to_sheet(allLearners);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Learners");
+            XLSX.writeFile(wb, `CEFA_Learners_${Date.now()}.xlsx`);
+        }
+    </script>
+</body>
+</html>

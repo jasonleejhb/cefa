@@ -1,0 +1,554 @@
+﻿[
+    {
+        "Name":  "Name AutoCorrect Save Failures",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "Name AutoCorrect Save Failures",
+        "Fields":  "Object Name,Object Type,Failure Reason,Time"
+    },
+    {
+        "Name":  "tbl_Alternative_ID_Type",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Alternative_ID_Type",
+        "Fields":  "AlternativeID_ID,Alternative_Id,Alternative_Id_Type,AlernativeIDTypeBankSeta"
+    },
+    {
+        "Name":  "tbl_Application_Notes",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Application_Notes",
+        "Fields":  "ID,ApplicationID,Note_Date,Noted_By,Note"
+    },
+    {
+        "Name":  "tbl_Applications",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Applications",
+        "Fields":  "ApplicationID,Date_Applied,Title,Initials,First_Name,Last_Name,ID_Number,Date_of_Birth,Age,Gender,Race,Nationality,Status,Home_Address_1,Home_Address_2,Home_Address_3,Home_Postal_Code,Home_Province,Postal_Address_1,Postal_Address_2,Postal_Address_3,Postal_Postal_Code,Postal_Province,Cell,Alt_Tel,Email_Address,Applying_For,Mode_Learning,Source_Enquiry,Intake_Year,Intake_Month,Application_Number,Middle_Name,Equity,Marital_Status,Home_Language,Second_Language,Disability,Highest_Qualification,Landline,Fax"
+    },
+    {
+        "Name":  "tbl_Applications_Marketing_Source",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Applications_Marketing_Source",
+        "Fields":  "Source"
+    },
+    {
+        "Name":  "tbl_Applications_Mode_Learning",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Applications_Mode_Learning",
+        "Fields":  "Mode_Learning"
+    },
+    {
+        "Name":  "tbl_Assess_Results_1stReassess_Prep_Rewrite",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assess_Results_1stReassess_Prep_Rewrite",
+        "Fields":  "ID,User,RegID,IntakeID,Intake_Name,Learner_Initials,Last_Name,Old_Student_Number,LearnerID,Cycle,Module,Module_Percent,Exclude,SMS_Sent"
+    },
+    {
+        "Name":  "tbl_Assess_Results_2ndReassess_Prep_Rewrite",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assess_Results_2ndReassess_Prep_Rewrite",
+        "Fields":  "ID,User,RegID,IntakeID,Intake_Name,Learner_Initials,Last_Name,Old_Student_Number,LearnerID,Cycle,Module,Module_Percent,Exclude,SMS_Sent"
+    },
+    {
+        "Name":  "tbl_Assess_Results_Cycle2_Prep",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assess_Results_Cycle2_Prep",
+        "Fields":  "ID,User,RegID,IntakeID,Intake_Name,Learner_Initials,Last_Name,Old_Student_Number,LearnerID,Cycle,Mod4_Exam,Mod4_Percent,Mod4_1stRe,Mod4_1stRe_Percent,Mod4_2ndRe,Mod4_2ndRe_Percent,Mod5_Exam,Mod5_Percent,Mod5_1stRe,Mod5_1stRe_Percent,Mod5_2ndRe,Mod5_2ndRe_Percent,Mod6_Exam,Mod6_Percent,Mod6_1stRe,Mod6_1stRe_Percent,Mod6_2ndRe,Mod6_2ndRe_Percent,Exclude,Printed,SMS_Sent,Arrears"
+    },
+    {
+        "Name":  "tbl_Assess_Results_Cycle3_Prep",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assess_Results_Cycle3_Prep",
+        "Fields":  "ID,User,RegID,IntakeID,Intake_Name,Learner_Initials,Last_Name,Old_Student_Number,LearnerID,Cycle,Mod7_Exam,Mod7_Percent,Mod7_1stRe,Mod7_1stRe_Percent,Mod7_2ndRe,Mod7_2ndRe_Percent,Mod8_Exam,Mod8_Percent,Mod8_1stRe,Mod8_1stRe_Percent,Mod8_2ndRe,Mod8_2ndRe_Percent,Mod9_Exam,Mod9_Percent,Mod9_1stRe,Mod9_1stRe_Percent,Mod9_2ndRe,Mod9_2ndRe_Percent,Exclude,Printed,SMS_Sent,Arrears"
+    },
+    {
+        "Name":  "tbl_Assess_Results_Cycle4_Prep",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assess_Results_Cycle4_Prep",
+        "Fields":  "ID,User,RegID,IntakeID,Intake_Name,Learner_Initials,Last_Name,Old_Student_Number,LearnerID,Cycle,Mod10_Exam,Mod10_Percent,Mod10_1stRe,Mod10_1stRe_Percent,Mod10_2ndRe,Mod10_2ndRe_Percent,Exclude,Printed,SMS_Sent,Exam_Date,Arrears"
+    },
+    {
+        "Name":  "tbl_Assessments_CommDev",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assessments_CommDev",
+        "Fields":  "RegID,IntakeID,Assessor,Facilitator,Mentor,Course,ModuleNo,Cycle,Assessment_Type,Competent_1,Not_Yet_Competent_1,Medical_1,Did_Not_Write_1,Inactive_Learner_1,Competent_2,Not_Yet_Competent_2,Medical_2,Did_Not_Write_2,Inactive_Learner_2,Competent_3,Not_Yet_Competent_3,Medical_3,Did_Not_Write_3,Inactive_Learner_3,Status,Marking_Complete_1,Results_Sent_1,Marking_Complete_2,Results_Sent_2,Marking_Complete_3,Results_Sent_3,1st_Reassess_Venue,1st_Reassess_Date,1st_Reassess_Time,1st_Reassess_SMS_Sent,2nd_Reassess_Venue,2nd_Reassess_Date,2nd_Reassess_Time,2nd_Reassess_SMS_Sent,Req_1st_Assess,Import_1st_Assess,Req_2nd_Assess,Import_2nd_Assess,Req_3rd_Assess,Import_3rd_Assess,Results_Letter_Sent,No_Rewrite_Req,1st_Attempt_Exp_Date,2nd_Attempt_Exp_Date,3rd_Attempt_Exp_Date,Notional_Hours_Req,Marking_Complete_Dev,Dev_SMS_Sent"
+    },
+    {
+        "Name":  "tbl_Assessments_CYCW",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assessments_CYCW",
+        "Fields":  "RegID,IntakeID,Assessor,Facilitator,Mentor,Course,ModuleNo,Cycle,Assessment_Type,Competent_1,Not_Yet_Competent_1,Medical_1,Did_Not_Write_1,Inactive_Learner_1,Competent_2,Not_Yet_Competent_2,Medical_2,Did_Not_Write_2,Inactive_Learner_2,Competent_3,Not_Yet_Competent_3,Medical_3,Did_Not_Write_3,Inactive_Learner_3,Status,Marking_Complete_1,Results_Sent_1,Marking_Complete_2,Results_Sent_2,Marking_Complete_3,Results_Sent_3,1st_Reassess_Venue,1st_Reassess_Date,1st_Reassess_Time,1st_Reassess_SMS_Sent,2nd_Reassess_Venue,2nd_Reassess_Date,2nd_Reassess_Time,2nd_Reassess_SMS_Sent,Req_1st_Assess,Import_1st_Assess,Req_2nd_Assess,Import_2nd_Assess,Req_3rd_Assess,Import_3rd_Assess,Results_Letter_Sent,No_Rewrite_Req,1st_Attempt_Exp_Date,2nd_Attempt_Exp_Date,3rd_Attempt_Exp_Date,Notional_Hours_Req,Marking_Complete_Dev,Dev_SMS_Sent"
+    },
+    {
+        "Name":  "tbl_Assessments_CYCWNQF5",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assessments_CYCWNQF5",
+        "Fields":  "RegID,IntakeID,Assessor,Facilitator,Mentor,Course,ModuleNo,Cycle,Assessment_Type,Competent_1,Not_Yet_Competent_1,Medical_1,Did_Not_Write_1,Inactive_Learner_1,Competent_2,Not_Yet_Competent_2,Medical_2,Did_Not_Write_2,Inactive_Learner_2,Competent_3,Not_Yet_Competent_3,Medical_3,Did_Not_Write_3,Inactive_Learner_3,Status,Marking_Complete_1,Results_Sent_1,Marking_Complete_2,Results_Sent_2,Marking_Complete_3,Results_Sent_3,1st_Reassess_Venue,1st_Reassess_Date,1st_Reassess_Time,1st_Reassess_SMS_Sent,2nd_Reassess_Venue,2nd_Reassess_Date,2nd_Reassess_Time,2nd_Reassess_SMS_Sent,Req_1st_Assess,Import_1st_Assess,Req_2nd_Assess,Import_2nd_Assess,Req_3rd_Assess,Import_3rd_Assess,Results_Letter_Sent,No_Rewrite_Req,1st_Attempt_Exp_Date,2nd_Attempt_Exp_Date,3rd_Attempt_Exp_Date,Notional_Hours_Req,Marking_Complete_Dev,Dev_SMS_Sent"
+    },
+    {
+        "Name":  "tbl_Assessments_SAWNQF5",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assessments_SAWNQF5",
+        "Fields":  "RegID,IntakeID,Assessor,Facilitator,Mentor,Course,ModuleNo,Cycle,Assessment_Type,Competent_1,Not_Yet_Competent_1,Medical_1,Did_Not_Write_1,Inactive_Learner_1,Competent_2,Not_Yet_Competent_2,Medical_2,Did_Not_Write_2,Inactive_Learner_2,Competent_3,Not_Yet_Competent_3,Medical_3,Did_Not_Write_3,Inactive_Learner_3,Status,Marking_Complete_1,Results_Sent_1,Marking_Complete_2,Results_Sent_2,Marking_Complete_3,Results_Sent_3,1st_Reassess_Venue,1st_Reassess_Date,1st_Reassess_Time,1st_Reassess_SMS_Sent,2nd_Reassess_Venue,2nd_Reassess_Date,2nd_Reassess_Time,2nd_Reassess_SMS_Sent,Req_1st_Assess,Import_1st_Assess,Req_2nd_Assess,Import_2nd_Assess,Req_3rd_Assess,Import_3rd_Assess,Results_Letter_Sent,No_Rewrite_Req,1st_Attempt_Exp_Date,2nd_Attempt_Exp_Date,3rd_Attempt_Exp_Date,Notional_Hours_Req,Marking_Complete_Dev,Dev_SMS_Sent"
+    },
+    {
+        "Name":  "tbl_Assessments_Trans_CommDev",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assessments_Trans_CommDev",
+        "Fields":  "RegTransID,IntakeID,RegID,ModuleNo,Assessment_Type,Learner,Learner_Number,Old_Student_Number,Date_1st,Percentage_1st,Examination_Mark,Date_2nd,Percentage_2nd,Reassessment_Mark_2nd,Date_3rd,Percentage_3rd,Reassessment_Mark_3rd,Mentor,Development_Percent,Development_Mark,Notional_Hours,Status"
+    },
+    {
+        "Name":  "tbl_Assessments_Trans_CYCW",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assessments_Trans_CYCW",
+        "Fields":  "RegTransID,IntakeID,RegID,ModuleNo,Assessment_Type,Learner,Learner_Number,Old_Student_Number,Date_1st,Percentage_1st,Examination_Mark,Date_2nd,Percentage_2nd,Reassessment_Mark_2nd,Date_3rd,Percentage_3rd,Reassessment_Mark_3rd,Mentor,Development_Percent,Development_Mark,Notional_Hours,Status"
+    },
+    {
+        "Name":  "tbl_Assessments_Trans_CYCWNQF5",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assessments_Trans_CYCWNQF5",
+        "Fields":  "RegTransID,IntakeID,RegID,ModuleNo,Assessment_Type,Learner,Learner_Number,Old_Student_Number,Date_1st,Percentage_1st,Examination_Mark,Date_2nd,Percentage_2nd,Reassessment_Mark_2nd,Date_3rd,Percentage_3rd,Reassessment_Mark_3rd,Mentor,Development_Percent,Development_Mark,Notional_Hours,Status"
+    },
+    {
+        "Name":  "tbl_Assessments_Trans_SAWNQF5",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assessments_Trans_SAWNQF5",
+        "Fields":  "RegTransID,IntakeID,RegID,ModuleNo,Assessment_Type,Learner,Learner_Number,Old_Student_Number,Date_1st,Percentage_1st,Examination_Mark,Date_2nd,Percentage_2nd,Reassessment_Mark_2nd,Date_3rd,Percentage_3rd,Reassessment_Mark_3rd,Mentor,Development_Percent,Development_Mark,Notional_Hours,Status"
+    },
+    {
+        "Name":  "tbl_Assessors",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Assessors",
+        "Fields":  "ID,Salutation,First_Name,Last_Name,Email,Cell,Alt_Tel,ID_Number,Status,Attachments,Province,Address1,Address2,Address3,Address4,Moderator,HWSETA_Nr"
+    },
+    {
+        "Name":  "tbl_BackupLog",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_BackupLog",
+        "Fields":  "ID,BackupDate,User"
+    },
+    {
+        "Name":  "tbl_BankDetails",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_BankDetails",
+        "Fields":  "Bank,Acc,Branch Name,Branch Code"
+    },
+    {
+        "Name":  "tbl_Citizen_Resident_Status",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Citizen_Resident_Status",
+        "Fields":  "Citizen_Resident_Status_Code,Citizen_Resident_Status"
+    },
+    {
+        "Name":  "tbl_Client_Contacts",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Client_Contacts",
+        "Fields":  "ID,ClientID,First_Name,Last_Name,Position,Cell,Tel2,Fax,Email"
+    },
+    {
+        "Name":  "tbl_Clients",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Clients",
+        "Fields":  "ClientID,Client_Type,Company_Name,Salutation,First_Name,Last_Name,Primary_Tel,Primary_Cell,Billing_Email,Vat Reg,Address1,Address2,Address3,Address4,Status,Profile,Follow_Up_Date,Follow_Up_Done,Date_Registered,Payment_Type,Preferred_Correspondence,Discount"
+    },
+    {
+        "Name":  "tbl_Course_Assessments",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Course_Assessments",
+        "Fields":  "ID,CourseID,Module,Description"
+    },
+    {
+        "Name":  "tbl_Course_Modules",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Course_Modules",
+        "Fields":  "ID,CourseID,Module_Name,Description,Cycle,Credits"
+    },
+    {
+        "Name":  "tbl_Courses",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Courses",
+        "Fields":  "CourseID,Course_Name,Course_Length(months),Modules,Cycles,Comments"
+    },
+    {
+        "Name":  "tbl_DisabilityStatus",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_DisabilityStatus",
+        "Fields":  "Disability_Status_Code,Disability_Status,DisabilityBankSeta"
+    },
+    {
+        "Name":  "tbl_EISA_ExamDates",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_EISA_ExamDates",
+        "Fields":  "ID,ExamDates"
+    },
+    {
+        "Name":  "tbl_EISA_ExamDetails",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_EISA_ExamDetails",
+        "Fields":  "ID,EISAID,Next_Exam,Initial_Notification_Sent,OneMonth_Reminder_Sent,FiveDayBeforeReminder_Sent,Outcome,Result"
+    },
+    {
+        "Name":  "tbl_EISA_Exams",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_EISA_Exams",
+        "Fields":  "EISAID,AddedBy,AddedDate,LearnerID,IntakeID,Status,Next_Exam,Date_SoRSigned,Exam_Attempt_Expiry,Date_Passed,Certificate_Nr"
+    },
+    {
+        "Name":  "tbl_EISA_Notes",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_EISA_Notes",
+        "Fields":  "ID,EISAID,Note_By,Note_Date,Note"
+    },
+    {
+        "Name":  "tbl_Equity",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Equity",
+        "Fields":  "Equity_Code,Equity,EquityBankSeta"
+    },
+    {
+        "Name":  "tbl_Facilitators",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Facilitators",
+        "Fields":  "ID,Salutation,First_Name,Last_Name,Email,Cell,Alt_Tel,ID_Number,Status,Attachments,Province,Address1,Address2,Address3,Address4"
+    },
+    {
+        "Name":  "tbl_Fixed_Prices",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Fixed_Prices",
+        "Fields":  "ID,Item,Description,Amount,Select,Deposit_Amount"
+    },
+    {
+        "Name":  "tbl_Intakes",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Intakes",
+        "Fields":  "IntakeID,OldIntakeID,Intake_Name,Course_Type,Province,Town,Venue,Venue_Contact_Details,Start_Date,End_Date,Status,Comments,No_of_Learners_Req,Learners_Registered,Active_Learners,Assessor,Facilitator,Mentor,Cyc1_SMS_Sent,Cyc2_SMS_Sent,Cyc3_SMS_Sent,Assessment_History_Sent,Cert_Attendance_Sent,Stmnt_Results_Sent,Endorsement_Sent,E_Learning,Payment_Start_Month,Moderator,Planned_Assess_Date,Intake_Fees_Override,Intake_Fees,Intake_Deposit"
+    },
+    {
+        "Name":  "tbl_Intakes_CommDev",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Intakes_CommDev",
+        "Fields":  "IntakeID,Course_Type,Province,Town,Venue,Venue_Contact_Details,Start_Date,End_Date,Status,Comments,No_of_Learners_Req,Learners_Registered,Active_Learners,Intake_Year,Intake_Month,Intake_Description,Intake_Full_Reference,Mode_of_Learning,Assessor,Facilitator,Mentor,E_Learning,Payment_Start_Month,Moderator,Intake_Fees_Override,Intake_Fees,Intake_Deposit"
+    },
+    {
+        "Name":  "tbl_Intakes_CYCW",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Intakes_CYCW",
+        "Fields":  "IntakeID,OldIntakeID,Intake_Name,Course_Type,Province,Town,Venue,Venue_Contact_Details,Start_Date,End_Date,Status,Comments,No_of_Learners_Req,Learners_Registered,Active_Learners,Assessor,Facilitator,Mentor,Cyc1_SMS_Sent,Cyc2_SMS_Sent,Cyc3_SMS_Sent,Assessment_History_Sent,Cert_Attendance_Sent,Stmnt_Results_Sent,Endorsement_Sent,E_Learning,Payment_Start_Month,Moderator,Planned_Assess_Date,Intake_Fees_Override,Intake_Fees,Intake_Deposit"
+    },
+    {
+        "Name":  "tbl_Intakes_CYCWNQF5",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Intakes_CYCWNQF5",
+        "Fields":  "IntakeID,OldIntakeID,Intake_Name,Course_Type,Province,Town,Venue,Venue_Contact_Details,Start_Date,End_Date,Status,Comments,No_of_Learners_Req,Learners_Registered,Active_Learners,Assessor,Facilitator,Mentor,Cyc1_SMS_Sent,Cyc2_SMS_Sent,Cyc3_SMS_Sent,Assessment_History_Sent,Cert_Attendance_Sent,Stmnt_Results_Sent,Endorsement_Sent,E_Learning,Payment_Start_Month,Moderator,Planned_Assess_Date,Intake_Fees_Override,Intake_Fees,Intake_Deposit"
+    },
+    {
+        "Name":  "tbl_Intakes_Learners",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Intakes_Learners",
+        "Fields":  "ID,IntakeID,OldIntakeID,LearnerID,Invoiced,Welcome_SMS_Sent,Cyc1_LogBooks,Cyc1_WorkBooks,Cyc2_LogBooks,Cyc2_WorkBooks,Cyc3_LogBooks,Cyc3_WorkBooks,Cyc1_Oath_Att_Reg,Cyc2_Oath_Att_Reg,Cyc3_Oath_Att_Reg,Assess_History_Forms_Returned,Inactive,Last_Name,Invoice_No,Invoice_First_SMS,Payment_Option,Contract_Payment,Proof_Reg_Sent,Mentor,Cycle1_Not_Th,Cycle2_Not_Th,Cycle3_Not_Th,Cycle1_Not_Pr,Cycle2_Not_Pr,Cycle3_Not_Pr,Status"
+    },
+    {
+        "Name":  "tbl_Intakes_Learners_CommDev",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Intakes_Learners_CommDev",
+        "Fields":  "ID,IntakeID,OldIntakeID,LearnerID,Invoiced,Inactive,Last_Name,Invoice_No,Invoice_First_SMS,Payment_Option,Contract_Payment,Welcome_SMS_Sent,Cyc1_Activities,Cyc1_Att_Reg,Cyc1_Logbook,Cyc2_Activities,Cyc2_Att_Reg,Cyc2_Logbook,Cyc3_Activities,Cyc3_Att_Reg,Cyc3_Logbook,Cyc4_Activities,Cyc4_Att_Reg,Cyc4_Logbook,Cyc5_Activities,Cyc5_Att_Reg,Cyc5_Logbook,Cyc6_Activities,Cyc6_Att_Reg,Cyc6_Logbook,Cyc7_Activities,Cyc7_Att_Reg,Cyc7_Logbook,Application_Approval_Sent,Proof_Reg_Sent,Mentor,Cycle1_Not_Th,Cycle2_Not_Th,Cycle3_Not_Th,Cycle4_Not_Th,Cycle5_Not_Th,Cycle6_Not_Th,Cycle7_Not_Th,Cycle1_Not_Pr,Cycle2_Not_Pr,Cycle3_Not_Pr,Cycle4_Not_Pr,Cycle5_Not_Pr,Cycle6_Not_Pr,Cycle7_Not_Pr,Status"
+    },
+    {
+        "Name":  "tbl_Intakes_Learners_CYCW",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Intakes_Learners_CYCW",
+        "Fields":  "ID,IntakeID,OldIntakeID,LearnerID,Invoiced,Welcome_SMS_Sent,Cyc1_LogBooks,Cyc1_WorkBooks,Cyc2_LogBooks,Cyc2_WorkBooks,Cyc3_LogBooks,Cyc3_WorkBooks,Cyc4_LogBooks,Cyc4_WorkBooks,Cyc5_LogBooks,Cyc5_WorkBooks,Cyc1_Oath_Att_Reg,Cyc2_Oath_Att_Reg,Cyc3_Oath_Att_Reg,Cyc4_Oath_Att_Reg,Cyc5_Oath_Att_Reg,Assess_History_Forms_Returned,Inactive,Last_Name,Invoice_No,Invoice_First_SMS,Payment_Option,Contract_Payment,Proof_Reg_Sent,Mentor,Cycle1_Not_Th,Cycle2_Not_Th,Cycle3_Not_Th,Cycle4_Not_Th,Cycle5_Not_Th,Cycle1_Not_Pr,Cycle2_Not_Pr,Cycle3_Not_Pr,Cycle4_Not_Pr,Cycle5_Not_Pr,Status"
+    },
+    {
+        "Name":  "tbl_Intakes_Learners_CYCWNQF5",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Intakes_Learners_CYCWNQF5",
+        "Fields":  "ID,IntakeID,OldIntakeID,LearnerID,Invoiced,Welcome_SMS_Sent,SOWE,Assess_History_Forms_Returned,Inactive,Last_Name,Invoice_No,Invoice_First_SMS,Payment_Option,Contract_Payment,Proof_Reg_Sent,Mentor,NotionalHrs,Status"
+    },
+    {
+        "Name":  "tbl_Intakes_Learners_SAWNQF5",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Intakes_Learners_SAWNQF5",
+        "Fields":  "ID,IntakeID,OldIntakeID,LearnerID,Invoiced,Welcome_SMS_Sent,SOWE,Assess_History_Forms_Returned,Inactive,Last_Name,Invoice_No,Invoice_First_SMS,Payment_Option,Contract_Payment,Proof_Reg_Sent,Mentor,NotionalHrs,Status"
+    },
+    {
+        "Name":  "tbl_Intakes_SAWNQF5",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Intakes_SAWNQF5",
+        "Fields":  "IntakeID,OldIntakeID,Intake_Name,Course_Type,Province,Town,Venue,Venue_Contact_Details,Start_Date,End_Date,Status,Comments,No_of_Learners_Req,Learners_Registered,Active_Learners,Assessor,Facilitator,Mentor,Cyc1_SMS_Sent,Cyc2_SMS_Sent,Cyc3_SMS_Sent,Assessment_History_Sent,Cert_Attendance_Sent,Stmnt_Results_Sent,Endorsement_Sent,E_Learning,Payment_Start_Month,Moderator,Planned_Assess_Date,Intake_Fees_Override,Intake_Fees,Intake_Deposit"
+    },
+    {
+        "Name":  "tbl_Inv_Notes",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Inv_Notes",
+        "Fields":  "ID,InvID,Note_Date,Noted_By,Note,PTP,PTP_Date,PTP_Outcome"
+    },
+    {
+        "Name":  "tbl_Inv_Unpaids_Temp",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Inv_Unpaids_Temp",
+        "Fields":  "User,InvoiceID,Client,Intake_Name,Inv_Status,Payments_Rec,Balance_OS,Amount_Paid,Paid_InFull,Pay_Date,Client Type,ID Number,Learner Number,Ref"
+    },
+    {
+        "Name":  "tbl_Invoice_Payments",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Invoice_Payments",
+        "Fields":  "ID,InvID,Pay_Date,Description,Amount"
+    },
+    {
+        "Name":  "tbl_Invoice_Transactions",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Invoice_Transactions",
+        "Fields":  "ID,Item_Order,Charge_Type,InvID,Description,Quantity,Amount,LearnerID"
+    },
+    {
+        "Name":  "tbl_Invoicing",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Invoicing",
+        "Fields":  "InvoiceID,IntakeID,ClientID,User,Inv_StartDate,Inv_Sub-Total,Inv_VAT,Inv_Total,Inv_Status,Date_Finalised,Cancel_Reason,Payments_Rec,Balance_OS,Not_Linked_toIntake,Discount,Deposit_Paid,Payment_Option,Intake_Type,Special_Comment,Deposit_Amount,Monthly_Instalment,E_Learning,Due_Course_CalMonths,Due_Deposit,Due_1stInstal,Due_Months,Due_Balance,Due_Instalments,Due_Override"
+    },
+    {
+        "Name":  "tbl_Keepalive",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Keepalive",
+        "Fields":  "ID,Field1"
+    },
+    {
+        "Name":  "tbl_Language",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Language",
+        "Fields":  "Home_Language_Code,Home_Language,HomeLangBankSeta"
+    },
+    {
+        "Name":  "tbl_Learner_Inactive_Reasons",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Learner_Inactive_Reasons",
+        "Fields":  "Reasons"
+    },
+    {
+        "Name":  "tbl_Learners",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Learners",
+        "Fields":  "LearnerID,OldLearnerID,Old_Student_Number,Title,Learner_Initials,First_Name,Last_Name,Date_Registered,ID_Number,Date_of_Birth,Age,Gender,Race,Nationality,Socioeconomic_Status_Code,Citizen_Resident_Status_Code,CitizenResidentStatusCCI,Disability_Status_Code,SACSSP_Reg_No,Funder,Learner_Home_Language,Seta,Alternative_ID_Type,Learner_Alternate_ID,Disabled,Province_Res,Comments,Home_Address_1,Home_Address_2,Home_Address_3,Home_Postal_Code,Postal_Address_1,Postal_Address_2,Postal_Address_3,Postal_Postal_Code,Cell,Learner_Alt_Tel,Learner_Email_Address,Province_Postal,Status,Academic_Development,Ac_Dev_RegID,Added_as_Client,ClientID,Qualification,HWSETA_No,Qual_Cert_Number,Mentor,Imported,Import_Date,Inactive_Date,Inactive_Reason"
+    },
+    {
+        "Name":  "tbl_Learners_Notes",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Learners_Notes",
+        "Fields":  "ID,LearnerID,Note_Date,Noted_By,Note"
+    },
+    {
+        "Name":  "tbl_Marketing_AdvSource",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Marketing_AdvSource",
+        "Fields":  "Source"
+    },
+    {
+        "Name":  "tbl_Marketing_CPD_Types",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Marketing_CPD_Types",
+        "Fields":  "CPD_Type"
+    },
+    {
+        "Name":  "tbl_Marketing_Leads",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Marketing_Leads",
+        "Fields":  "ID,Created_by,Created_Date,Status,Title,Initials,First_Name,Last_Name,Cell,Tel2,Email,Home_Address_1,Home_Address_2,Home_Suburb_Town,Home_Province,Home_Postal_Code,Postal_Address_1,Postal_Address_2,Postal_Suburb_Town,Postal_Province,Postal_Postal_Code,Date_of_Birth,School_Name,Grade_Type,Current_Highest_Grade,Adv_Source,Lead_Qualificaton,Parent_Guardian_Name,Parent_Guardian_Address,Parent_Guardian_Cell,Parent_Guardian_Tel,Parent_Guardian_Email,Courses_Interested_In,CPD_Type,Mode_of_Delivery,General_Comments,Referred_byLearner"
+    },
+    {
+        "Name":  "tbl_Marketing_Notes",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Marketing_Notes",
+        "Fields":  "ID,LeadID,Note_Date,Noted_By,Note"
+    },
+    {
+        "Name":  "tbl_Mentors",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Mentors",
+        "Fields":  "ID,Salutation,First_Name,Last_Name,Email,Cell,Alt_Tel,ID_Number,Status,Attachments,Province,Address1,Address2,Address3,Address4,SACSSP_REG_NO"
+    },
+    {
+        "Name":  "tbl_Mentors$_ImportErrors",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Mentors$_ImportErrors",
+        "Fields":  "Error,Field,Row"
+    },
+    {
+        "Name":  "tbl_Nationality",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Nationality",
+        "Fields":  "Nationality_Code,Nationality"
+    },
+    {
+        "Name":  "tbl_Permissions",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Permissions",
+        "Fields":  "UserID,Users,Clients,Learners,Intakes,Assessments,Mentors,Courses,Invoicing,Send_SOR,Learners_Active_Inactive"
+    },
+    {
+        "Name":  "tbl_PermissionTypes",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_PermissionTypes",
+        "Fields":  "ID,Type"
+    },
+    {
+        "Name":  "tbl_Province",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Province",
+        "Fields":  "Province"
+    },
+    {
+        "Name":  "tbl_Reg_Assess_SMS_Sent",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Reg_Assess_SMS_Sent",
+        "Fields":  "RegID,IntakeID,Sent_Date,Msg_Sent,Sent_By"
+    },
+    {
+        "Name":  "tbl_Reg_Theoretical_Assessments",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Reg_Theoretical_Assessments",
+        "Fields":  "RegID,IntakeID,Assessor,Facilitator,Mentor,Course,ModuleNo,Cycle,Assessment_Type,Competent_1,Not_Yet_Competent_1,Medical_1,Did_Not_Write_1,Inactive_Learner_1,Competent_2,Not_Yet_Competent_2,Medical_2,Did_Not_Write_2,Inactive_Learner_2,Competent_3,Not_Yet_Competent_3,Medical_3,Did_Not_Write_3,Inactive_Learner_3,Status,Marking_Complete_1,Results_Sent_1,Marking_Complete_2,Results_Sent_2,Marking_Complete_3,Results_Sent_3,1st_Reassess_Venue,1st_Reassess_Date,1st_Reassess_Time,1st_Reassess_SMS_Sent,2nd_Reassess_Venue,2nd_Reassess_Date,2nd_Reassess_Time,2nd_Reassess_SMS_Sent,Req_1st_Assess,Import_1st_Assess,Req_2nd_Assess,Import_2nd_Assess,Req_3rd_Assess,Import_3rd_Assess,Results_Letter_Sent,No_Rewrite_Req,1st_Attempt_Exp_Date,2nd_Attempt_Exp_Date,3rd_Attempt_Exp_Date,Notional_Hours_Req,Marking_Complete_Dev,Dev_SMS_Sent"
+    },
+    {
+        "Name":  "tbl_Reg_Theoretical_Assessments_Trans",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Reg_Theoretical_Assessments_Trans",
+        "Fields":  "RegTransID,IntakeID,RegID,ModuleNo,Assessment_Type,Learner,Learner_Number,Old_Student_Number,Date_1st,Percentage_1st,Examination_Mark,Date_2nd,Percentage_2nd,Reassessment_Mark_2nd,Date_3rd,Percentage_3rd,Reassessment_Mark_3rd,Mentor,Development_Percent,Development_Mark,Notional_Hours,Status"
+    },
+    {
+        "Name":  "tbl_Req_Results_Example",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Req_Results_Example",
+        "Fields":  "RegID,Learner,Learner_Number,Old_Student_Number,Date_1st,Percentage_1st,Mark"
+    },
+    {
+        "Name":  "tbl_SAW_Discounts",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_SAW_Discounts",
+        "Fields":  "ID,Pay_Option,Discount_Percent,Comments"
+    },
+    {
+        "Name":  "tbl_SETA",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_SETA",
+        "Fields":  "SETAAutoNo,SETAName"
+    },
+    {
+        "Name":  "tbl_SMS",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_SMS",
+        "Fields":  "ID,Sender,SMS_Type,InvID,Cell,Date_Sent,Message"
+    },
+    {
+        "Name":  "tbl_SMS_Templates",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_SMS_Templates",
+        "Fields":  "ID,Category,SMS_Type,Message"
+    },
+    {
+        "Name":  "tbl_Socioeconomic_Status",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Socioeconomic_Status",
+        "Fields":  "Socioeconomic_Status_Code,Socioeconomic_Status"
+    },
+    {
+        "Name":  "tbl_Temp_Assessment_Summary_Exam",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Temp_Assessment_Summary_Exam",
+        "Fields":  "User,IntakeID,Intake_Name,LearnerID,Old_Learner_Number,Learner_Name,Module1_Exam_1st_Date,Module1_Exam_1st_Percent,Module1_Exam_1st_Mark,Module1_Exam_2nd_Date,Module1_Exam_2nd_Percent,Module1_Exam_2nd_Mark,Module1_Exam_3rd_Date,Module1_Exam_3rd_Percent,Module1_Exam_3rd_Mark,Module2_Exam_1st_Date,Module2_Exam_1st_Percent,Module2_Exam_1st_Mark,Module2_Exam_2nd_Date,Module2_Exam_2nd_Percent,Module2_Exam_2nd_Mark,Module2_Exam_3rd_Date,Module2_Exam_3rd_Percent,Module2_Exam_3rd_Mark,Module3_Exam_1st_Date,Module3_Exam_1st_Percent,Module3_Exam_1st_Mark,Module3_Exam_2nd_Date,Module3_Exam_2nd_Percent,Module3_Exam_2nd_Mark,Module3_Exam_3rd_Date,Module3_Exam_3rd_Percent,Module3_Exam_3rd_Mark,Module4_Exam_1st_Date,Module4_Exam_1st_Percent,Module4_Exam_1st_Mark,Module4_Exam_2nd_Date,Module4_Exam_2nd_Percent,Module4_Exam_2nd_Mark,Module4_Exam_3rd_Date,Module4_Exam_3rd_Percent,Module4_Exam_3rd_Mark,Module5_Exam_1st_Date,Module5_Exam_1st_Percent,Module5_Exam_1st_Mark,Module5_Exam_2nd_Date,Module5_Exam_2nd_Percent,Module5_Exam_2nd_Mark,Module5_Exam_3rd_Date,Module5_Exam_3rd_Percent,Module5_Exam_3rd_Mark,Module6_Exam_1st_Date,Module6_Exam_1st_Percent,Module6_Exam_1st_Mark,Module6_Exam_2nd_Date,Module6_Exam_2nd_Percent,Module6_Exam_2nd_Mark,Module6_Exam_3rd_Date,Module6_Exam_3rd_Percent,Module6_Exam_3rd_Mark,Module7_Exam_1st_Date,Module7_Exam_1st_Percent,Module7_Exam_1st_Mark,Module7_Exam_2nd_Date,Module7_Exam_2nd_Percent,Module7_Exam_2nd_Mark,Module7_Exam_3rd_Date,Module7_Exam_3rd_Percent,Module7_Exam_3rd_Mark,Module8_Exam_1st_Date,Module8_Exam_1st_Percent,Module8_Exam_1st_Mark,Module8_Exam_2nd_Date,Module8_Exam_2nd_Percent,Module8_Exam_2nd_Mark,Module8_Exam_3rd_Date,Module8_Exam_3rd_Percent,Module8_Exam_3rd_Mark,Module9_Exam_1st_Date,Module9_Exam_1st_Percent,Module9_Exam_1st_Mark,Module9_Exam_2nd_Date,Module9_Exam_2nd_Percent,Module9_Exam_2nd_Mark,Module9_Exam_3rd_Date,Module9_Exam_3rd_Percent,Module9_Exam_3rd_Mark,Summative_Exam_1st_Date,Summative_Exam_1st_Percent,Summative_Exam_1st_Mark,Summative_Exam_2nd_Date,Summative_Exam_2nd_Percent,Summative_Exam_2nd_Mark,Summative_Exam_3rd_Date,Summative_Exam_3rd_Percent,Summative_Exam_3rd_Mark"
+    },
+    {
+        "Name":  "tbl_Temp_Assessment_Summary_Practicals",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Temp_Assessment_Summary_Practicals",
+        "Fields":  "User,IntakeID,Intake_Name,LearnerID,Old_Learner_Number,Learner_Name,Module1_Practical1_1st_Date,Module1_Practical1_1st_Percent,Module1_Practical1_1st_Mark,Module1_Practical1_2nd_Date,Module1_Practical1_2nd_Percent,Module1_Practical1_2nd_Mark,Module1_Practical1_3rd_Date,Module1_Practical1_3rd_Percent,Module1_Practical1_3rd_Mark,Module1_Practical2_1st_Date,Module1_Practical2_1st_Percent,Module1_Practical2_1st_Mark,Module1_Practical2_2nd_Date,Module1_Practical2_2nd_Percent,Module1_Practical2_2nd_Mark,Module1_Practical2_3rd_Date,Module1_Practical2_3rd_Percent,Module1_Practical2_3rd_Mark,Module2_Practical1_1st_Date,Module2_Practical1_1st_Percent,Module2_Practical1_1st_Mark,Module2_Practical1_2nd_Date,Module2_Practical1_2nd_Percent,Module2_Practical1_2nd_Mark,Module2_Practical1_3rd_Date,Module2_Practical1_3rd_Percent,Module2_Practical1_3rd_Mark,Module2_Practical2_1st_Date,Module2_Practical2_1st_Percent,Module2_Practical2_1st_Mark,Module2_Practical2_2nd_Date,Module2_Practical2_2nd_Percent,Module2_Practical2_2nd_Mark,Module2_Practical2_3rd_Date,Module2_Practical2_3rd_Percent,Module2_Practical2_3rd_Mark,Module3_Practical1_1st_Date,Module3_Practical1_1st_Percent,Module3_Practical1_1st_Mark,Module3_Practical1_2nd_Date,Module3_Practical1_2nd_Percent,Module3_Practical1_2nd_Mark,Module3_Practical1_3rd_Date,Module3_Practical1_3rd_Percent,Module3_Practical1_3rd_Mark,Module3_Practical2_1st_Date,Module3_Practical2_1st_Percent,Module3_Practical2_1st_Mark,Module3_Practical2_2nd_Date,Module3_Practical2_2nd_Percent,Module3_Practical2_2nd_Mark,Module3_Practical2_3rd_Date,Module3_Practical2_3rd_Percent,Module3_Practical2_3rd_Mark,Module4_Practical1_1st_Date,Module4_Practical1_1st_Percent,Module4_Practical1_1st_Mark,Module4_Practical1_2nd_Date,Module4_Practical1_2nd_Percent,Module4_Practical1_2nd_Mark,Module4_Practical1_3rd_Date,Module4_Practical1_3rd_Percent,Module4_Practical1_3rd_Mark,Module4_Practical2_1st_Date,Module4_Practical2_1st_Percent,Module4_Practical2_1st_Mark,Module4_Practical2_2nd_Date,Module4_Practical2_2nd_Percent,Module4_Practical2_2nd_Mark,Module4_Practical2_3rd_Date,Module4_Practical2_3rd_Percent,Module4_Practical2_3rd_Mark,Module5_Practical1_1st_Date,Module5_Practical1_1st_Percent,Module5_Practical1_1st_Mark,Module5_Practical1_2nd_Date,Module5_Practical1_2nd_Percent,Module5_Practical1_2nd_Mark,Module5_Practical1_3rd_Date,Module5_Practical1_3rd_Percent,Module5_Practical1_3rd_Mark,Module5_Practical2_1st_Date,Module5_Practical2_1st_Percent,Module5_Practical2_1st_Mark,Module5_Practical2_2nd_Date,Module5_Practical2_2nd_Percent,Module5_Practical2_2nd_Mark,Module5_Practical2_3rd_Date,Module5_Practical2_3rd_Percent,Module5_Practical2_3rd_Mark,Module6_Practical1_1st_Date,Module6_Practical1_1st_Percent,Module6_Practical1_1st_Mark,Module6_Practical1_2nd_Date,Module6_Practical1_2nd_Percent,Module6_Practical1_2nd_Mark,Module6_Practical1_3rd_Date,Module6_Practical1_3rd_Percent,Module6_Practical1_3rd_Mark,Module6_Practical2_1st_Date,Module6_Practical2_1st_Percent,Module6_Practical2_1st_Mark,Module6_Practical2_2nd_Date,Module6_Practical2_2nd_Percent,Module6_Practical2_2nd_Mark,Module6_Practical2_3rd_Date,Module6_Practical2_3rd_Percent,Module6_Practical2_3rd_Mark,Module7_Practical1_1st_Date,Module7_Practical1_1st_Percent,Module7_Practical1_1st_Mark,Module7_Practical1_2nd_Date,Module7_Practical1_2nd_Percent,Module7_Practical1_2nd_Mark,Module7_Practical1_3rd_Date,Module7_Practical1_3rd_Percent,Module7_Practical1_3rd_Mark,Module7_Practical2_1st_Date,Module7_Practical2_1st_Percent,Module7_Practical2_1st_Mark,Module7_Practical2_2nd_Date,Module7_Practical2_2nd_Percent,Module7_Practical2_2nd_Mark,Module7_Practical2_3rd_Date,Module7_Practical2_3rd_Percent,Module7_Practical2_3rd_Mark,Module8_Practical1_1st_Date,Module8_Practical1_1st_Percent,Module8_Practical1_1st_Mark,Module8_Practical1_2nd_Date,Module8_Practical1_2nd_Percent,Module8_Practical1_2nd_Mark,Module8_Practical1_3rd_Date,Module8_Practical1_3rd_Percent,Module8_Practical1_3rd_Mark,Module8_Practical2_1st_Date,Module8_Practical2_1st_Percent,Module8_Practical2_1st_Mark,Module8_Practical2_2nd_Date,Module8_Practical2_2nd_Percent,Module8_Practical2_2nd_Mark,Module8_Practical2_3rd_Date,Module8_Practical2_3rd_Percent,Module8_Practical2_3rd_Mark,Module9_Practical1_1st_Date,Module9_Practical1_1st_Percent,Module9_Practical1_1st_Mark,Module9_Practical1_2nd_Date,Module9_Practical1_2nd_Percent,Module9_Practical1_2nd_Mark,Module9_Practical1_3rd_Date,Module9_Practical1_3rd_Percent,Module9_Practical1_3rd_Mark,Module9_Practical2_1st_Date,Module9_Practical2_1st_Percent,Module9_Practical2_1st_Mark,Module9_Practical2_2nd_Date,Module9_Practical2_2nd_Percent,Module9_Practical2_2nd_Mark,Module9_Practical2_3rd_Date,Module9_Practical2_3rd_Percent,Module9_Practical2_3rd_Mark"
+    },
+    {
+        "Name":  "tbl_Temp_AssessResults_Overdue",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Temp_AssessResults_Overdue",
+        "Fields":  "User,RegID,IntakeID,Intake_Name,Module_Name,Expected Exam Date,Description"
+    },
+    {
+        "Name":  "tbl_Temp_Books_SMS",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Temp_Books_SMS",
+        "Fields":  "User,IntakeID,Intake_Name,Cell,Status,LearnerID,Last_Name,First_Name,Exclude,Sent"
+    },
+    {
+        "Name":  "tbl_Temp_Books_SMS_DuplRemoved",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Temp_Books_SMS_DuplRemoved",
+        "Fields":  "User,IntakeID,Intake_Name,Cell,Status,LearnerID,Last_Name,First_Name,Exclude,Sent"
+    },
+    {
+        "Name":  "tbl_temp_HistoryResults_Import",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_temp_HistoryResults_Import",
+        "Fields":  "RegID,LearnerID,Old Learner Number,1st Percent,1st Mark,2nd Percent,2nd Mark,3rd Percent,3rd Mark"
+    },
+    {
+        "Name":  "tbl_temp_HistoryResults_Import_Prep",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_temp_HistoryResults_Import_Prep",
+        "Fields":  "NAME OF LEARNER,OLDLEARNERNUMBER,1 st Percent,1 st Mark,2 nd Percent,2 nd Mark,3 rd Percent,3 rd Mark"
+    },
+    {
+        "Name":  "tbl_temp_InvoiceRun_Prep",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_temp_InvoiceRun_Prep",
+        "Fields":  "User,Inv_Status,InvoiceID,Intake_Name,Date_Finalised,Inv_Total,Payments_Rec,Balance_OS,Company_Name,First_Name,Last_Name,Exclude,Printed"
+    },
+    {
+        "Name":  "tbl_Temp_Log_And_Workbooks_OS",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Temp_Log_And_Workbooks_OS",
+        "Fields":  "IntakeID,Intake_Name,LearnerID,Cyc1_LogBooks,Status,Last_Name,First_Name,Description,User"
+    },
+    {
+        "Name":  "tbl_Temp_Log_Oath_And_Att_OS",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Temp_Log_Oath_And_Att_OS",
+        "Fields":  "IntakeID,Intake_Name,LearnerID,Oath_Att_Reg,Status,Last_Name,First_Name,Description,User"
+    },
+    {
+        "Name":  "tbl_Temp_MentorID_forReport",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Temp_MentorID_forReport",
+        "Fields":  "MentorID"
+    },
+    {
+        "Name":  "tbl_Temp_Unpaids_Email",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Temp_Unpaids_Email",
+        "Fields":  "User,InvoiceID,Client,Intake_Name,Inv_Status,Payments_Rec,Balance_OS,Payment_Type,Email,Exclude,Sent"
+    },
+    {
+        "Name":  "tbl_Temp_Unpaids_SMS",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Temp_Unpaids_SMS",
+        "Fields":  "User,InvoiceID,Client,Intake_Name,Inv_Status,Payments_Rec,Balance_OS,Payment_Type,Cell,Exclude,Sent"
+    },
+    {
+        "Name":  "tbl_Users",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Users",
+        "Fields":  "UserID,First_Name,Last_Name,Email,Cell,Tel,Fax,Status,Position,Password,Group,SMS_Username,SMS_Password,SMS_Username11,SMS_Password11,SMS_Username1,SMS_Password1"
+    },
+    {
+        "Name":  "tbl_Version",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "tbl_Version",
+        "Fields":  "Version"
+    },
+    {
+        "Name":  "TEMP_History",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "TEMP_History",
+        "Fields":  "IntakeID,NAME OF LEARNER,LEARNER NUMBER,PERCENTAGE (%),EXAMINAITON MARK,Field5,1st RE-ASSESSMENT,Field7,2nd RE-ASSESSMENT"
+    },
+    {
+        "Name":  "temp_Intake_split",
+        "Connect":  ";DATABASE=S:\\Serenity_be_CEFA2.accdb",
+        "Source":  "temp_Intake_split",
+        "Fields":  "NewID,INTAKE,Last_Name,First_Name,LearnerID,Cell,Learner_Alt_Tel,Learner_Email_Address,IntakeID,Intake_Name,Venue,Province,Status,ID_Number,HWSETA_No,Mentor,Home_Address_1,Home_Address_2,Home_Address_3,Home_Postal_Code,Mntr"
+    }
+]

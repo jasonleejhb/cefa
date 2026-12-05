@@ -1,0 +1,18 @@
+{
+	admin 127.0.0.1:2068
+	auto_https disable_redirects
+}
+
+https://cefa.serenitydemo.duckdns.org:8050, https://localhost:8050, https://127.0.0.1:8050 {
+	tls "C:/Apps/CEFA/Live/cert/fullchain.pem" "C:/Apps/CEFA/Live/cert/privkey.pem"
+	reverse_proxy 127.0.0.1:8051
+
+	encode gzip zstd
+
+	log {
+		output file "./caddy_access.log" {
+			roll_size 10mb
+			roll_keep 5
+		}
+	}
+}

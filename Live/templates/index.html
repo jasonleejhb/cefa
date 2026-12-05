@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Continuing Education for Africa - Serenity 2.0</title>
+    <!-- Web Tab Favicon & Mobile Touch Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon.png?v=3">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3">
+    <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=3">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=3">
+    <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/static/apple-touch-icon.png?v=3">
+    <link rel="manifest" href="/manifest.json?v=3">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CEFA Serenity">
+    <meta name="theme-color" content="#C61317">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cefa: {
+                            red: '#C61317',
+                            redhover: '#a81014',
+                            redlight: '#fee2e2',
+                            dark: '#111827',
+                            darker: '#0b0f17',
+                            surface: '#1e293b',
+                            graybg: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Chart.js DataLabels Plugin CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <!-- SheetJS (XLSX Export) CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #111827;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .active-nav-item {
+            background-color: #C61317 !important;
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+        .active-nav-item i, .active-nav-item svg {
+            color: #ffffff !important;
+        }
+        .category-tab-active {
+            background-color: #C61317;
+            color: white;
+            box-shadow: 0 2px 4px rgba(198, 19, 23, 0.25);
+        }
+        .category-tab-inactive {
+            background-color: #ffffff;
+            color: #4b5563;
+            border: 1px solid #e5e7eb;
+        }
+        .category-tab-inactive:hover {
+            background-color: #f3f4f6;
+            color: #111827;
+        }
+        .chart-clickable canvas {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden bg-slate-50 antialiased">
+
+    <!-- ========================================================================= -->
+    <!-- LOGIN OVERLAY MODAL -->
+    <!-- ========================================================================= -->
+    <div id="login-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm transition-all duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-8 relative overflow-hidden mx-4">
+            <div class="absolute top-0 left-0 right-0 h-2 bg-[#C61317]"></div>
+            
+            <div class="text-center mb-6">
+                <div class="inline-flex p-3 bg-white rounded-2xl shadow-sm border border-slate-100 mb-3">
+                    <img src="/static/images/logo.jpg" alt="CEFA Logo" class="h-16 w-auto object-contain" onerror="this.src='/static/logo.jpg'">
+                </div>
+                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Continuing Education for Africa</h1>
+                <p class="text-sm font-semibold text-[#C61317] uppercase tracking-wider mt-1">Serenity 2.0</p>
+                <p class="text-xs text-slate-500 mt-2">Sign in with your user credentials to access the enterprise portal</p>
+            </div>
+
+            <div id="login-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-700"></div>
+
+            <form id="login-form" class="space-y-4" onsubmit="handleLogin(event)">
+                <div>
+                    <label for="login-username" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Select Username</label>
+                    <div class="relative">
+                        <input list="users-datalist" id="login-username" name="username" required autocomplete="off"
+                            placeholder="Start typing or select your name..."
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C61317] focus:border-transparent text-sm bg-slate-50 font-medium text-slate-900 transition-all">
+                        <datalist id="users-datalist"></datalist>
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Password</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" name="password" required
+                            placeholder="Enter your password..."
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C61317] focus:border-transparent text-sm bg-slate-50 font-medium text-slate-900 transition-all">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700">
+                            <i id="password-toggle-icon" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" id="login-btn"
+                        class="w-full py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#C61317] hover:bg-[#a81014] active:scale-[0.99] shadow-lg shadow-red-600/20 transition-all flex items-center justify-center space-x-2">
+                        <span>Sign In to Serenity</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 text-center">
+                <div class="flex items-center justify-center space-x-2 text-[11px] text-slate-400">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+                    <span>Secure SQL Database Connection (CEFA)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MAIN APP LAYOUT (SIDEBAR + CONTENT) -->
+    <!-- ========================================================================= -->
+    <div id="app-container" class="flex w-full h-full">
+
+        <!-- LEFT SIDEBAR NAVIGATOR (30% Black/Dark Charcoal Base) -->
+        <aside id="sidebar" class="bg-[#111827] text-slate-300 flex flex-col transition-all duration-300 ease-in-out border-r border-slate-800 z-30 w-72 flex-shrink-0 select-none">
+            
+            <!-- Top Branding Header (Item 1: Removed "CEFA PORTAL", moved "Serenity 2.0" centered with logo) -->
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-[#0b0f17]">
+                <div id="sidebar-brand" class="flex items-center space-x-3 overflow-hidden">
+                    <div class="bg-white p-1 rounded-xl flex-shrink-0 shadow flex items-center justify-center">
+                        <img src="/static/images/logo.jpg" alt="CEFA" class="h-8 w-auto object-contain" onerror="this.src='/static/logo.jpg'">
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-sm font-black text-[#C61317] tracking-wider uppercase">Serenity 2.0</span>
+                    </div>
+                </div>
+                <!-- Show / Hide Collapse Arrow Button -->
+                <button onclick="toggleSidebar()" id="sidebar-toggle-btn" title="Toggle Sidebar"
+                    class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors focus:outline-none">
+                    <i id="sidebar-arrow-icon" data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Menu Items -->
+            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-xs font-medium">
+                
+                <!-- 1. Dashboard -->
+                <button onclick="navigate('dashboard')" id="nav-dashboard"
+                    class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-left group">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-400 group-hover:text-white"></i>
+                    <span class="nav-label font-semibold">Dashboard</span>
+                </button>
+
+                <!-- 2. Heading: Intakes & Assessments -->
+                <div class="pt-4 pb-1.5 px-3">
+                    <span class="nav-heading text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Intakes & Assessments</span>
+                </div>
+
+                <!-- Sub-items under Intakes & Assessments -->
+                <button onclick="navigateCategory('saw')" id="nav-cat-saw"
+                    class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-left group">
+                    <i data-lucide="users" class="w-4 h-4 text-slate-400 group-hover:text-white"></i>
+                    <span class="nav-label">SAW</span>
+                </button>
+
+                <button onclick="navigateCategory('sawnqf5')" id="nav-cat-sawnqf5"
+                    class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-left group">
+                    <i data-lucide="award" class="w-4 h-4 text-slate-400 group-hover:text-white"></i>
+                    <span class="nav-label">SAW NQF5</span>
+                </button>
+
+                <button onclick="navigateCategory('cycw')" id="nav-cat-cycw"
+                    class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-left group">
+                    <i data-lucide="smile" class="w-4 h-4 text-slate-400 group-hover:text-white"></i>
+                    <span class="nav-label">CYCW</span>
+                </button>
+
+                <button onclick="navigateCategory('cycwnqf5')" id="nav-cat-cycwnqf5"
+                    class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-left group">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-slate-400 group-hover:text-white"></i>
+                    <span class="nav-label">CYCW NQF5</span>
+                </button>
+
+                <button onclick="navigateCategory('commdev')" id="nav-cat-commdev"
+                    class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-left group">
+                    <i data-lucide="globe" class="w-4 h-4 text-slate-400 group-hover:text-white"></i>
+                    <span class="nav-label">Community Development</span>
+                </button>
+
+                <!-- 3. Invoicing -->
+                <div class="pt-3 pb-1 px-3">
+                    <span class="nav-heading text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Finance</span>
+                </div>
+                <button onclick="navigate('invoicing')" id="nav-invoicing"
+                    class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-left group">
+                    <i data-lucide="receipt" class="w-4 h-4 text-slate-400 group-hover:text-white"></i>
+                    <span class="nav-label font-semibold">Invoicing</span>
+                </button>
+
+                <!-- 4. Learners -->
+                <div class="pt-3 pb-1 px-3">
+                    <span class="nav-heading text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Students</span>
+                </div>
+                <button onclick="navigate('learners')" id="nav-learners"
+                    class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-left group">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 text-slate-400 group-hover:text-white"></i>
+                    <span class="nav-label font-semibold">Learners</span>
+                </button>
+
+                <!-- 5. Future Modules -->
+                <div class="pt-3 pb-1 px-3">
+                    <span class="nav-heading text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Management & Admin</span>
+                </div>
+
+                <button onclick="openPlaceholder('Clients & Funders')" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all text-left group">
+                    <i data-lucide="briefcase" class="w-4 h-4 text-slate-400"></i>
+                    <span class="nav-label">Clients & Funders</span>
+                </button>
+
+                <button onclick="openPlaceholder('Facilitators')" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all text-left group">
+                    <i data-lucide="user-check" class="w-4 h-4 text-slate-400"></i>
+                    <span class="nav-label">Facilitators</span>
+                </button>
+
+                <button onclick="openPlaceholder('Mentors')" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all text-left group">
+                    <i data-lucide="heart-handshake" class="w-4 h-4 text-slate-400"></i>
+                    <span class="nav-label">Mentors</span>
+                </button>
+
+                <button onclick="openPlaceholder('Assessors')" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all text-left group">
+                    <i data-lucide="clipboard-check" class="w-4 h-4 text-slate-400"></i>
+                    <span class="nav-label">Assessors</span>
+                </button>
+
+                <button onclick="openPlaceholder('Courses')" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all text-left group">
+                    <i data-lucide="book-open" class="w-4 h-4 text-slate-400"></i>
+                    <span class="nav-label">Courses</span>
+                </button>
+
+                <button onclick="openPlaceholder('Reporting')" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all text-left group">
+                    <i data-lucide="bar-chart-2" class="w-4 h-4 text-slate-400"></i>
+                    <span class="nav-label">Reporting</span>
+                </button>
+
+                <button onclick="openPlaceholder('Administration')" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all text-left group">
+                    <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
+                    <span class="nav-label">Administration</span>
+                </button>
+
+            </nav>
+
+            <!-- Bottom Connection Status -->
+            <div id="sidebar-footer" class="p-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+                <span class="truncate">CEFA SQL Express</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0 animate-pulse" title="Connected"></span>
+            </div>
+        </aside>
+
+        <!-- MAIN VIEW CANVAS -->
+        <main class="flex-1 flex flex-col overflow-hidden bg-slate-50 min-w-0">
+            
+            <!-- Top App Header (Items 2, 5, 6: Always Visible Username & Sign Out on Top Right, Removed Badges) -->
+            <header class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between flex-shrink-0 shadow-sm z-20">
+                <div class="flex items-center space-x-3">
+                    <h1 id="page-title" class="text-xl font-black text-slate-900 tracking-tight">Executive Dashboard</h1>
+                </div>
+
+                <!-- Top Right: Always-Visible User Profile & Action Bar (Item 2) -->
+                <div class="flex items-center space-x-4">
+                    <button onclick="refreshCurrentView()" title="Refresh Data"
+                        class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- User Info & Sign Out Button (Always Visible on Top Right) -->
+                    <div id="top-user-pill" class="flex items-center space-x-3 pl-3 border-l border-slate-200">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-full bg-[#C61317] text-white font-bold flex items-center justify-center text-xs shadow-sm flex-shrink-0" id="user-avatar">
+                                A
+                            </div>
+                            <div class="hidden sm:block text-left">
+                                <div id="user-display-name" class="text-xs font-bold text-slate-900 leading-tight">Admin</div>
+                                <div id="user-role-badge" class="text-[10px] font-semibold text-slate-500 leading-tight">Administrator</div>
+                            </div>
+                        </div>
+                        <button onclick="logout()" title="Sign Out"
+                            class="flex items-center space-x-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-white hover:bg-[#C61317] border border-slate-200 hover:border-[#C61317] transition-all">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            <span class="hidden md:inline">Sign Out</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic View Container -->
+            <div id="view-content" class="flex-1 overflow-y-auto p-6">
+                <!-- Loaded Dynamically -->
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- DRILLDOWN / EXPORT DATA MODAL (Item 7) -->
+    <!-- ========================================================================= -->
+    <div id="drilldown-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white flex-shrink-0">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 rounded-xl bg-[#C61317] text-white">
+                        <i data-lucide="table" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 id="drilldown-modal-title" class="text-base font-black tracking-tight">Data Drilldown</h3>
+                        <p id="drilldown-modal-subtitle" class="text-xs text-slate-300">Click headers to sort | Filter below</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="exportDrilldownToExcel()"
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center space-x-1.5">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Export to XLSX</span>
+                    </button>
+                    <button onclick="closeDrilldownModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Toolbar (Search in modal) -->
+            <div class="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-4 flex-shrink-0">
+                <div class="relative flex-1 max-w-md">
+                    <input type="text" id="drilldown-search" placeholder="Search rows in this view..."
+                        oninput="filterDrilldownRows(this.value)"
+                        class="w-full pl-9 pr-4 py-2 rounded-xl text-xs border border-slate-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-[#C61317]">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                </div>
+                <span id="drilldown-count-text" class="text-xs font-bold text-slate-600">0 records</span>
+            </div>
+
+            <!-- Table Body (Scrollable) -->
+            <div class="overflow-auto flex-1 p-4 bg-white">
+                <table class="w-full text-left text-xs border-collapse border border-slate-200" id="drilldown-table">
+                    <thead id="drilldown-thead" class="bg-slate-900 text-white select-none sticky top-0"></thead>
+                    <tbody id="drilldown-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-6 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between flex-shrink-0">
+                <span class="text-[11px] text-slate-400">Data linked from SQL Server CEFA database</span>
+                <button onclick="closeDrilldownModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- GLOBAL RECORD DETAIL MODAL -->
+    <!-- ========================================================================= -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white flex-shrink-0">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 rounded-lg bg-[#C61317] text-white">
+                        <i id="modal-icon" data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 id="modal-title" class="text-base font-black tracking-tight">Record Details</h3>
+                        <p id="modal-subtitle" class="text-xs text-slate-300">MS Access Linked Entity Reference</p>
+                    </div>
+                </div>
+                <button onclick="closeDetailModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div id="modal-body" class="p-6 overflow-y-auto flex-1 text-sm text-slate-800 bg-slate-50 space-y-6"></div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-3.5 border-t border-slate-200 bg-white flex items-center justify-end space-x-3 flex-shrink-0">
+                <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- FRONTEND APP SCRIPT -->
+    <!-- ========================================================================= -->
+    <script>
+        // Register Chart.js DataLabels plugin globally
+        if (typeof ChartDataLabels !== 'undefined') {
+            Chart.register(ChartDataLabels);
+        }
+
+        // State variables
+        let currentUser = null;
+        let currentView = 'dashboard';
+        let currentCategory = 'saw';
+        let currentCategoryToggle = 'intakes';
+        
+        let tableState = {
+            search: '',
+            status: 'all',
+            category: 'all',
+            sort: 'IntakeID',
+            order: 'desc',
+            page: 1,
+            limit: 25
+        };
+
+        // Date range state for Dashboard
+        let dashboardDates = {
+            startDate: '',
+            endDate: ''
+        };
+
+        let chartInstances = {};
+        let currentDrilldownData = [];
+        let currentDrilldownSort = { key: '', order: 'asc' };
+
+        const CATEGORIES = {
+            'saw': { title: 'Social Auxiliary Worker (SAW)', short: 'SAW', intakeForm: 'frm_Intakes', assessForm: 'frm_Reg_Theory_Assess' },
+            'sawnqf5': { title: 'SAW NQF5', short: 'SAW NQF5', intakeForm: 'frm_Intakes_SAWNQF5', assessForm: 'frm_Assessments_SAWNQF5' },
+            'cycw': { title: 'Child & Youth Care Work (CYCW)', short: 'CYCW', intakeForm: 'frm_Intakes_CYCW', assessForm: 'frm_Assessments_CYCW' },
+            'cycwnqf5': { title: 'CYCW NQF5', short: 'CYCW NQF5', intakeForm: 'frm_Intakes_CYCWNQF5', assessForm: 'frm_Assessments_CYCWNQF5' },
+            'commdev': { title: 'Community Development', short: 'Community Development', intakeForm: 'frm_Intakes_CommDev', assessForm: 'frm_Assessments_CommDev' }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDefaultDates();
+            loadActiveUsers();
+            checkSession();
+            lucide.createIcons();
+        });
+
+        function initDefaultDates() {
+            const today = new Date();
+            const prevMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const curMonthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+            dashboardDates.startDate = formatDate(prevMonth);
+            dashboardDates.endDate = formatDate(curMonthEnd);
+        }
+
+        function formatDate(d) {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatCurrency(val) {
+            if (val === null || val === undefined || isNaN(val)) return 'R 0,00';
+            return 'R ' + Number(val).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // =========================================================================
+        // AUTHENTICATION
+        // =========================================================================
+        async function loadActiveUsers() {
+            try {
+                const res = await fetch('/api/auth/users');
+                const data = await res.json();
+                const datalist = document.getElementById('users-datalist');
+                datalist.innerHTML = '';
+                if (data.users && data.users.length > 0) {
+                    data.users.forEach(u => {
+                        const opt = document.createElement('option');
+                        opt.value = u.First_Name;
+                        opt.label = `${u.First_Name} ${u.Last_Name || ''} (${u.Position || u.Group || 'User'})`;
+                        datalist.appendChild(opt);
+                    });
+                }
+            } catch (err) {
+                console.error('Failed to load users:', err);
+            }
+        }
+
+        function checkSession() {
+            const stored = localStorage.getItem('cefa_user');
+            if (stored) {
+                try {
+                    currentUser = JSON.parse(stored);
+                    document.getElementById('login-modal').classList.add('hidden');
+                    updateUserUI();
+                    navigate('dashboard');
+                    return;
+                } catch (e) {}
+            }
+            document.getElementById('login-modal').classList.remove('hidden');
+            setTimeout(() => {
+                const unField = document.getElementById('login-username');
+                if (unField) {
+                    unField.focus();
+                    unField.select();
+                }
+            }, 100);
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errBox = document.getElementById('login-error');
+            const btn = document.getElementById('login-btn');
+
+            errBox.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerHTML = `<span>Signing In...</span>`;
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Login failed');
+                
+                currentUser = data.user;
+                localStorage.setItem('cefa_user', JSON.stringify(currentUser));
+                document.getElementById('login-modal').classList.add('hidden');
+                updateUserUI();
+                navigate('dashboard');
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Sign In to Serenity</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('cefa_user');
+            currentUser = null;
+            document.getElementById('login-modal').classList.remove('hidden');
+            setTimeout(() => {
+                const unField = document.getElementById('login-username');
+                if (unField) unField.focus();
+            }, 100);
+        }
+
+        function updateUserUI() {
+            if (!currentUser) return;
+            const dispName = currentUser.displayName || currentUser.firstName;
+            const role = currentUser.position || currentUser.group || 'Active User';
+            
+            document.getElementById('user-display-name').textContent = dispName;
+            document.getElementById('user-role-badge').textContent = role;
+            document.getElementById('user-avatar').textContent = (currentUser.firstName || 'A')[0].toUpperCase();
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('login-password');
+            const icon = document.getElementById('password-toggle-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // SIDEBAR COLLAPSE / EXPAND
+        // =========================================================================
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const brand = document.getElementById('sidebar-brand');
+            const footer = document.getElementById('sidebar-footer');
+            const labels = document.querySelectorAll('.nav-label, .nav-heading');
+            const arrowIcon = document.getElementById('sidebar-arrow-icon');
+
+            if (sidebar.classList.contains('w-72')) {
+                sidebar.classList.remove('w-72');
+                sidebar.classList.add('w-20');
+                labels.forEach(el => el.classList.add('hidden'));
+                brand.classList.add('hidden');
+                footer.classList.add('hidden');
+                arrowIcon.setAttribute('data-lucide', 'chevron-right');
+            } else {
+                sidebar.classList.remove('w-20');
+                sidebar.classList.add('w-72');
+                labels.forEach(el => el.classList.remove('hidden'));
+                brand.classList.remove('hidden');
+                footer.classList.remove('hidden');
+                arrowIcon.setAttribute('data-lucide', 'chevron-left');
+            }
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // NAVIGATION & ROUTING
+        // =========================================================================
+        function updateNavActive(activeId) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active-nav-item'));
+            const target = document.getElementById(activeId);
+            if (target) target.classList.add('active-nav-item');
+        }
+
+        function navigate(view) {
+            currentView = view;
+            tableState.page = 1;
+            tableState.search = '';
+            tableState.status = 'all';
+
+            if (view === 'dashboard') {
+                updateNavActive('nav-dashboard');
+                document.getElementById('page-title').textContent = 'Executive Dashboard';
+                renderDashboard();
+            } else if (view === 'invoicing') {
+                updateNavActive('nav-invoicing');
+                document.getElementById('page-title').textContent = 'Invoicing & Debtor Ledger';
+                renderInvoicingView();
+            } else if (view === 'learners') {
+                updateNavActive('nav-learners');
+                document.getElementById('page-title').textContent = 'Learner Registry & Profiles';
+                renderLearnersView();
+            }
+        }
+
+        function navigateCategory(catKey) {
+            currentView = 'category';
+            currentCategory = catKey;
+            tableState.page = 1;
+            tableState.search = '';
+            tableState.status = 'all';
+            
+            updateNavActive(`nav-cat-${catKey}`);
+            const meta = CATEGORIES[catKey];
+            document.getElementById('page-title').textContent = meta.title;
+            renderCategoryView();
+        }
+
+        function refreshCurrentView() {
+            if (currentView === 'dashboard') renderDashboard();
+            else if (currentView === 'category') renderCategoryView();
+            else if (currentView === 'invoicing') renderInvoicingView();
+            else if (currentView === 'learners') renderLearnersView();
+        }
+
+        // =========================================================================
+        // 1. DASHBOARD VIEW (Actioning Items 3, 4, 7)
+        // =========================================================================
+        async function renderDashboard() {
+            const container = document.getElementById('view-content');
+            container.innerHTML = `
+                <!-- Dashboard Filters Bar -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="p-2 rounded-xl bg-red-50 text-[#C61317]">
+                            <i data-lucide="calendar-range" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Date Range Filter</span>
+                            <div class="text-sm font-black text-slate-900">Dashboard Metrics Period</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <!-- Quick Presets -->
+                        <div class="hidden sm:flex items-center space-x-1 mr-2 text-[11px] font-bold">
+                            <button onclick="setDashboardPreset('thisMonth')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">This Month</button>
+                            <button onclick="setDashboardPreset('prevMonth')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Prev Month</button>
+                            <button onclick="setDashboardPreset('thisYear')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">This Year</button>
+                            <button onclick="setDashboardPreset('allTime')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">All Time</button>
+                        </div>
+
+                        <div class="flex items-center space-x-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                            <span class="text-xs font-bold text-slate-500">From:</span>
+                            <input type="date" id="dash-start-date" value="${dashboardDates.startDate}"
+                                class="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none">
+                        </div>
+                        <div class="flex items-center space-x-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                            <span class="text-xs font-bold text-slate-500">To:</span>
+                            <input type="date" id="dash-end-date" value="${dashboardDates.endDate}"
+                                class="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none">
+                        </div>
+                        <button onclick="applyDashboardDates()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#C61317] hover:bg-[#a81014] shadow-sm transition">
+                            Apply Dates
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3-COLUMN DASHBOARD GRID (Item 3: Removed 1., 2., 3.) -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                    <!-- ============================================== -->
+                    <!-- COLUMN 1: INTAKES (Item 3: "Intakes") -->
+                    <!-- ============================================== -->
+                    <div class="space-y-6">
+                        <!-- Header Banner -->
+                        <div class="bg-slate-900 text-white p-4 rounded-2xl border border-slate-800 shadow-sm flex items-center justify-between">
+                            <div class="flex items-center space-x-2.5">
+                                <i data-lucide="users" class="w-5 h-5 text-[#C61317]"></i>
+                                <h2 class="text-base font-black tracking-tight">Intakes</h2>
+                            </div>
+                            <span id="intakes-badge" class="px-2.5 py-0.5 text-xs font-extrabold rounded-full bg-slate-800 text-slate-300">
+                                Loading...
+                            </span>
+                        </div>
+
+                        <!-- Card 1.1: Active Intakes Distribution (Doughnut with Data Labels & Clickable Drilldown) -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm chart-clickable">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Active Intakes Distribution</h3>
+                                <span class="text-[10px] font-bold text-slate-400">Click slice to drilldown</span>
+                            </div>
+                            <div class="relative h-64 flex items-center justify-center">
+                                <canvas id="chart-intakes-pie"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Card 1.2: Active Learners Count (Bar with Data Labels & Clickable Drilldown) -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm chart-clickable">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Active Learners Count</h3>
+                                <span class="text-[10px] font-bold text-slate-400">Click bar to drilldown</span>
+                            </div>
+                            <div class="relative h-64">
+                                <canvas id="chart-learners-bar"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Card 1.3: Intakes Summary Table -->
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3">Intakes & Student Breakdown</h3>
+                            <div id="intakes-breakdown-table" class="space-y-2 text-xs"></div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!-- COLUMN 2: ASSESSMENTS (Item 3: "Assessments") -->
+                    <!-- ============================================== -->
+                    <div class="space-y-6">
+                        <!-- Header Banner -->
+                        <div class="bg-slate-900 text-white p-4 rounded-2xl border border-slate-800 shadow-sm flex items-center justify-between">
+                            <div class="flex items-center space-x-2.5">
+                                <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-500"></i>
+                                <h2 class="text-base font-black tracking-tight">Assessments</h2>
+                            </div>
+                            <span id="assessments-badge" class="px-2.5 py-0.5 text-xs font-extrabold rounded-full bg-slate-800 text-slate-300">
+                                Loading...
+                            </span>
+                        </div>
+
+                        <!-- Card 2.1: Modules Completed vs Pending (Stacked Bar with Labels) -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm chart-clickable">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Modules Completed vs Pending</h3>
+                                <span class="text-[10px] font-bold text-slate-400">Click to drilldown</span>
+                            </div>
+                            <div class="relative h-64">
+                                <canvas id="chart-assessments-bar"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Card 2.2: Competency Outcomes Ratio (Donut with Labels) -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm chart-clickable">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Competency Results Outcome</h3>
+                                <span class="text-[10px] font-bold text-slate-400">Click to drilldown</span>
+                            </div>
+                            <div class="relative h-64 flex items-center justify-center">
+                                <canvas id="chart-competency-pie"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Card 2.3: Assessments Summary Cards -->
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3">Assessment Progress by Program</h3>
+                            <div id="assessments-breakdown-list" class="space-y-2.5 text-xs"></div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!-- COLUMN 3: INVOICING / DEBTORS (Item 3: "Invoicing / Debtors") -->
+                    <!-- ============================================== -->
+                    <div class="space-y-6">
+                        <!-- Header Banner -->
+                        <div class="bg-slate-900 text-white p-4 rounded-2xl border border-slate-800 shadow-sm flex items-center justify-between">
+                            <div class="flex items-center space-x-2.5">
+                                <i data-lucide="receipt" class="w-5 h-5 text-amber-400"></i>
+                                <h2 class="text-base font-black tracking-tight">Invoicing / Debtors</h2>
+                            </div>
+                            <span id="invoicing-badge" class="px-2.5 py-0.5 text-xs font-extrabold rounded-full bg-slate-800 text-slate-300">
+                                Loading...
+                            </span>
+                        </div>
+
+                        <!-- Card 3.1: Payments Received in Selected Range by Category -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm chart-clickable">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Payments in Date Range</h3>
+                                <span class="text-[10px] font-bold text-slate-400" id="dash-range-label">From - To</span>
+                            </div>
+                            <div class="text-xl font-black text-slate-900 mb-3 cursor-pointer hover:text-[#C61317] transition"
+                                id="dash-range-total-val" onclick="openDrilldown('payments', 'all')">R 0,00</div>
+                            <div class="relative h-52">
+                                <canvas id="chart-payments-range"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Card 3.2: Invoiced Total vs Balance Outstanding (Overall) -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm chart-clickable">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Financial Ledger Balances</h3>
+                                <span class="text-[10px] font-bold text-slate-400">Click to drilldown</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 mb-4">
+                                <div onclick="openDrilldown('invoices', 'all')" class="bg-slate-50 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition">
+                                    <span class="text-[10px] font-bold uppercase text-slate-500">Total Invoiced</span>
+                                    <div class="text-sm font-black text-slate-900 truncate" id="stat-total-invoiced">R 0,00</div>
+                                </div>
+                                <div onclick="openDrilldown('invoices', 'all', 'balance')" class="bg-red-50 p-3 rounded-xl border border-red-200 cursor-pointer hover:bg-red-100 transition">
+                                    <span class="text-[10px] font-bold uppercase text-red-600">Balance O/S</span>
+                                    <div class="text-sm font-black text-[#C61317] truncate" id="stat-balance-os">R 0,00</div>
+                                </div>
+                            </div>
+                            <div class="relative h-48">
+                                <canvas id="chart-ledger-bar"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Card 3.3: Payment Plan Distribution -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Payment Plans Distribution</h3>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Click plan to view</span>
+                            </div>
+                            <div id="payment-plans-list" class="space-y-2 text-xs"></div>
+                            <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+                                <span class="font-bold text-slate-700">Rules:</span> Deposits due 2 weeks prior; Option 1 balance due 5 days prior; Option 2 monthly instalments.
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            `;
+            lucide.createIcons();
+            loadDashboardData();
+        }
+
+        function setDashboardPreset(preset) {
+            const today = new Date();
+            if (preset === 'thisMonth') {
+                const s = new Date(today.getFullYear(), today.getMonth(), 1);
+                const e = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                dashboardDates.startDate = formatDate(s);
+                dashboardDates.endDate = formatDate(e);
+            } else if (preset === 'prevMonth') {
+                const s = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+                const e = new Date(today.getFullYear(), today.getMonth(), 0);
+                dashboardDates.startDate = formatDate(s);
+                dashboardDates.endDate = formatDate(e);
+            } else if (preset === 'thisYear') {
+                const s = new Date(today.getFullYear(), 0, 1);
+                const e = new Date(today.getFullYear(), 11, 31);
+                dashboardDates.startDate = formatDate(s);
+                dashboardDates.endDate = formatDate(e);
+            } else if (preset === 'allTime') {
+                dashboardDates.startDate = '2012-01-01';
+                dashboardDates.endDate = '2030-12-31';
+            }
+            document.getElementById('dash-start-date').value = dashboardDates.startDate;
+            document.getElementById('dash-end-date').value = dashboardDates.endDate;
+            loadDashboardData();
+        }
+
+        function applyDashboardDates() {
+            const s = document.getElementById('dash-start-date').value;
+            const e = document.getElementById('dash-end-date').value;
+            if (s) dashboardDates.startDate = s;
+            if (e) dashboardDates.endDate = e;
+            loadDashboardData();
+        }
+
+        async function loadDashboardData() {
+            try {
+                const url = `/api/dashboard/stats?start_date=${dashboardDates.startDate}&end_date=${dashboardDates.endDate}`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                renderIntakesColumn(data.intakes);
+                renderAssessmentsColumn(data.assessments);
+                renderInvoicingColumn(data.invoicing, data.dateRange);
+            } catch (err) {
+                console.error('Failed to load dashboard data:', err);
+            }
+        }
+
+        function renderIntakesColumn(intakes) {
+            document.getElementById('intakes-badge').textContent = `${intakes.totalActiveIntakes} Active (${intakes.totalActiveLearners.toLocaleString()} Students)`;
+
+            if (chartInstances['intakes-pie']) chartInstances['intakes-pie'].destroy();
+            if (chartInstances['learners-bar']) chartInstances['learners-bar'].destroy();
+
+            const cats = intakes.byCategory.map(c => c.category);
+            const activeIntakes = intakes.byCategory.map(c => c.activeIntakes);
+            const activeLearners = intakes.byCategory.map(c => c.activeLearners);
+
+            // 1. Active Intakes Pie Chart (with Data Labels)
+            const ctxPie = document.getElementById('chart-intakes-pie').getContext('2d');
+            chartInstances['intakes-pie'] = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: cats,
+                    datasets: [{
+                        data: activeIntakes,
+                        backgroundColor: ['#C61317', '#1E293B', '#3B82F6', '#10B981', '#F59E0B'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (evt, elements) => {
+                        if (elements.length > 0) {
+                            const idx = elements[0].index;
+                            const catClicked = cats[idx];
+                            openDrilldown('intakes', catClicked);
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 600 } } },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 11 },
+                            formatter: (value) => value > 0 ? value : ''
+                        }
+                    }
+                }
+            });
+
+            // 2. Active Learners Bar Chart (with Data Labels)
+            const ctxBar = document.getElementById('chart-learners-bar').getContext('2d');
+            chartInstances['learners-bar'] = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: cats,
+                    datasets: [{
+                        label: 'Active Learners',
+                        data: activeLearners,
+                        backgroundColor: '#C61317',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (evt, elements) => {
+                        if (elements.length > 0) {
+                            const idx = elements[0].index;
+                            const catClicked = cats[idx];
+                            openDrilldown('learners', catClicked);
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            color: '#111827',
+                            font: { weight: 'bold', size: 10 },
+                            formatter: (value) => value > 0 ? value.toLocaleString() : ''
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { font: { size: 9, weight: 600 } } },
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' }, grace: '10%' }
+                    }
+                }
+            });
+
+            // Summary List
+            const tableDiv = document.getElementById('intakes-breakdown-table');
+            tableDiv.innerHTML = intakes.byCategory.map(c => `
+                <div onclick="openDrilldown('intakes', '${c.category}')"
+                    class="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-red-50 hover:border-red-200 border border-slate-100 cursor-pointer transition">
+                    <span class="font-bold text-slate-800">${c.category}</span>
+                    <div class="text-right">
+                        <span class="font-black text-slate-900">${c.activeLearners.toLocaleString()}</span>
+                        <span class="text-[10px] text-slate-500">learners (${c.activeIntakes} active)</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAssessmentsColumn(assessments) {
+            document.getElementById('assessments-badge').textContent = `${assessments.totalCompleted.toLocaleString()} Marked / ${assessments.totalPending.toLocaleString()} Pend`;
+
+            if (chartInstances['assessments-bar']) chartInstances['assessments-bar'].destroy();
+            if (chartInstances['competency-pie']) chartInstances['competency-pie'].destroy();
+
+            const cats = assessments.byCategory.map(c => c.category);
+            const comp = assessments.byCategory.map(c => c.modulesCompleted);
+            const pend = assessments.byCategory.map(c => c.modulesPending);
+
+            // 1. Modules Completed vs Pending Bar (with Data Labels)
+            const ctxBar = document.getElementById('chart-assessments-bar').getContext('2d');
+            chartInstances['assessments-bar'] = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: cats,
+                    datasets: [
+                        { label: 'Completed', data: comp, backgroundColor: '#10B981', borderRadius: 4 },
+                        { label: 'Pending', data: pend, backgroundColor: '#CBD5E1', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (evt, elements) => {
+                        if (elements.length > 0) {
+                            const datasetIdx = elements[0].datasetIndex;
+                            const idx = elements[0].index;
+                            const catClicked = cats[idx];
+                            const filterType = datasetIdx === 0 ? 'completed' : 'pending';
+                            openDrilldown('assessments', catClicked, filterType);
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true, ticks: { font: { size: 9, weight: 600 } } },
+                        y: { stacked: true, beginAtZero: true, grid: { color: '#f1f5f9' }, grace: '10%' }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+                        datalabels: {
+                            color: '#111827',
+                            font: { weight: 'bold', size: 9 },
+                            formatter: (val) => val > 0 ? val.toLocaleString() : ''
+                        }
+                    }
+                }
+            });
+
+            // 2. Competency Donut Chart (with Data Labels)
+            const ctxPie = document.getElementById('chart-competency-pie').getContext('2d');
+            chartInstances['competency-pie'] = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Competent Results', 'Not Yet Competent (NYC)'],
+                    datasets: [{
+                        data: [assessments.totalCompetent, assessments.totalNYC],
+                        backgroundColor: ['#10B981', '#F59E0B'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (evt, elements) => {
+                        if (elements.length > 0) {
+                            const idx = elements[0].index;
+                            const fType = idx === 0 ? 'competent' : 'nyc';
+                            openDrilldown('assessments', 'all', fType);
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 600 } } },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 11 },
+                            formatter: (val) => val > 0 ? val.toLocaleString() : ''
+                        }
+                    }
+                }
+            });
+
+            // Summary List
+            const listDiv = document.getElementById('assessments-breakdown-list');
+            listDiv.innerHTML = assessments.byCategory.map(c => `
+                <div onclick="openDrilldown('assessments', '${c.category}')"
+                    class="p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 hover:border-emerald-200 border border-slate-100 cursor-pointer transition">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-bold text-slate-800">${c.category}</span>
+                        <span class="font-black text-emerald-600">${c.completionRate}% Done</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                        <div class="bg-emerald-500 h-1.5 rounded-full" style="width: ${c.completionRate}%"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                        <span>Comp: ${c.modulesCompleted.toLocaleString()}</span>
+                        <span>Pend: ${c.modulesPending.toLocaleString()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderInvoicingColumn(inv, dateRange) {
+            document.getElementById('invoicing-badge').textContent = `${inv.totalInvoices.toLocaleString()} Invoices`;
+            document.getElementById('dash-range-label').textContent = `${dateRange.startDate} to ${dateRange.endDate}`;
+            document.getElementById('dash-range-total-val').textContent = formatCurrency(inv.rangePaymentsTotal);
+            document.getElementById('stat-total-invoiced').textContent = formatCurrency(inv.totalInvoiced);
+            document.getElementById('stat-balance-os').textContent = formatCurrency(inv.totalBalanceOS);
+
+            if (chartInstances['payments-range']) chartInstances['payments-range'].destroy();
+            if (chartInstances['ledger-bar']) chartInstances['ledger-bar'].destroy();
+
+            // 1. Payments in Date Range Bar (with Amount Labels)
+            const payCats = Object.keys(inv.paymentsByRangeCategory);
+            const payVals = Object.values(inv.paymentsByRangeCategory);
+
+            const ctxPay = document.getElementById('chart-payments-range').getContext('2d');
+            chartInstances['payments-range'] = new Chart(ctxPay, {
+                type: 'bar',
+                data: {
+                    labels: payCats,
+                    datasets: [{
+                        label: 'Payments (R)',
+                        data: payVals,
+                        backgroundColor: ['#C61317', '#1E293B', '#3B82F6', '#10B981', '#F59E0B', '#94A3B8'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (evt, elements) => {
+                        if (elements.length > 0) {
+                            const idx = elements[0].index;
+                            const catClicked = payCats[idx];
+                            openDrilldown('payments', catClicked);
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            color: '#111827',
+                            font: { weight: 'bold', size: 9 },
+                            formatter: (val) => val > 0 ? (val >= 1000 ? 'R' + (val / 1000).toFixed(0) + 'k' : 'R' + val) : ''
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { font: { size: 8, weight: 600 } } },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            grace: '15%',
+                            ticks: { callback: val => 'R ' + (val >= 1000 ? (val / 1000).toFixed(0) + 'k' : val) }
+                        }
+                    }
+                }
+            });
+
+            // 2. Ledger Comparison Donut (with Labels)
+            const ctxLedger = document.getElementById('chart-ledger-bar').getContext('2d');
+            chartInstances['ledger-bar'] = new Chart(ctxLedger, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Payments Received', 'Outstanding Balance'],
+                    datasets: [{
+                        data: [inv.totalPaymentsAllTime, inv.totalBalanceOS],
+                        backgroundColor: ['#10B981', '#C61317'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (evt, elements) => {
+                        if (elements.length > 0) {
+                            const idx = elements[0].index;
+                            if (idx === 0) openDrilldown('payments', 'all');
+                            else openDrilldown('invoices', 'all', 'balance');
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 600 } } },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 10 },
+                            formatter: (val) => val > 0 ? (val >= 1000000 ? 'R' + (val / 1000000).toFixed(1) + 'M' : 'R' + (val / 1000).toFixed(0) + 'k') : ''
+                        }
+                    }
+                }
+            });
+
+            // Payment Options breakdown list
+            const plansDiv = document.getElementById('payment-plans-list');
+            plansDiv.innerHTML = Object.entries(inv.paymentOptionsSummary).map(([k, v]) => `
+                <div onclick="openDrilldown('invoices', 'all', '${k}')"
+                    class="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 cursor-pointer transition">
+                    <div>
+                        <div class="font-bold text-slate-800">${k}</div>
+                        <div class="text-[10px] text-slate-500">${v.count.toLocaleString()} Invoices</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-black text-slate-900">${formatCurrency(v.invoiced)}</div>
+                        <div class="text-[10px] text-red-600 font-bold">O/S: ${formatCurrency(v.balance)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // DRILLDOWN MODAL & EXCEL XLSX EXPORT (Item 7)
+        // =========================================================================
+        async function openDrilldown(type, category, filterKey = null) {
+            document.getElementById('drilldown-modal').classList.remove('hidden');
+            document.getElementById('drilldown-modal-title').textContent = 'Loading records...';
+            document.getElementById('drilldown-tbody').innerHTML = `<tr><td class="p-8 text-center text-slate-400">Fetching drilldown dataset...</td></tr>`;
+            document.getElementById('drilldown-search').value = '';
+            lucide.createIcons();
+
+            try {
+                const params = new URLSearchParams({
+                    drill_type: type,
+                    category: category || 'all',
+                    start_date: dashboardDates.startDate,
+                    end_date: dashboardDates.endDate
+                });
+                if (filterKey) params.append('filter_key', filterKey);
+
+                const res = await fetch(`/api/dashboard/drilldown?${params.toString()}`);
+                const data = await res.json();
+
+                currentDrilldownData = data.rows || [];
+                document.getElementById('drilldown-modal-title').textContent = data.title || 'Data Drilldown';
+                document.getElementById('drilldown-count-text').textContent = `${currentDrilldownData.length.toLocaleString()} records`;
+
+                renderDrilldownTable(currentDrilldownData);
+            } catch (err) {
+                console.error('Drilldown error:', err);
+                document.getElementById('drilldown-tbody').innerHTML = `<tr><td class="p-8 text-center text-red-500">Error: ${err.message}</td></tr>`;
+            }
+        }
+
+        function closeDrilldownModal() {
+            document.getElementById('drilldown-modal').classList.add('hidden');
+        }
+
+        function renderDrilldownTable(rows) {
+            const thead = document.getElementById('drilldown-thead');
+            const tbody = document.getElementById('drilldown-tbody');
+
+            if (!rows || rows.length === 0) {
+                thead.innerHTML = '';
+                tbody.innerHTML = `<tr><td class="p-8 text-center text-slate-400">No records found for this selection.</td></tr>`;
+                return;
+            }
+
+            const columns = Object.keys(rows[0]);
+            
+            // Render Headers
+            thead.innerHTML = `<tr>${columns.map(col => `
+                <th onclick="sortDrilldown('${col}')" class="p-3 font-extrabold uppercase text-[11px] tracking-wider cursor-pointer hover:bg-slate-800 transition">
+                    ${col.replace(/_/g, ' ')} <span class="text-[9px] opacity-60">↕</span>
+                </th>
+            `).join('')}</tr>`;
+
+            // Render Rows
+            tbody.innerHTML = rows.map(r => `
+                <tr class="hover:bg-slate-50 transition">
+                    ${columns.map(col => {
+                        let val = r[col];
+                        if (val === null || val === undefined) val = '-';
+                        if (typeof val === 'string' && val.includes('T00:00:00')) val = val.split('T')[0];
+                        if (col.toLowerCase().includes('amount') || col.toLowerCase().includes('total') || col.toLowerCase().includes('balance') || col.toLowerCase().includes('paid')) {
+                            if (typeof val === 'number') val = formatCurrency(val);
+                        }
+                        return `<td class="p-3 text-slate-700 border-b border-slate-100 font-medium">${val}</td>`;
+                    }).join('')}
+                </tr>
+            `).join('');
+        }
+
+        function filterDrilldownRows(query) {
+            const q = query.toLowerCase().trim();
+            if (!q) {
+                renderDrilldownTable(currentDrilldownData);
+                document.getElementById('drilldown-count-text').textContent = `${currentDrilldownData.length.toLocaleString()} records`;
+                return;
+            }
+            const filtered = currentDrilldownData.filter(row => {
+                return Object.values(row).some(v => String(v || '').toLowerCase().includes(q));
+            });
+            document.getElementById('drilldown-count-text').textContent = `${filtered.length.toLocaleString()} of ${currentDrilldownData.length.toLocaleString()} records`;
+            renderDrilldownTable(filtered);
+        }
+
+        function sortDrilldown(key) {
+            if (currentDrilldownSort.key === key) {
+                currentDrilldownSort.order = currentDrilldownSort.order === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentDrilldownSort.key = key;
+                currentDrilldownSort.order = 'asc';
+            }
+
+            const sorted = [...currentDrilldownData].sort((a, b) => {
+                let va = a[key] ?? '';
+                let vb = b[key] ?? '';
+                if (typeof va === 'number' && typeof vb === 'number') {
+                    return currentDrilldownSort.order === 'asc' ? va - vb : vb - va;
+                }
+                return currentDrilldownSort.order === 'asc' 
+                    ? String(va).localeCompare(String(vb))
+                    : String(vb).localeCompare(String(va));
+            });
+            renderDrilldownTable(sorted);
+        }
+
+        function exportDrilldownToExcel() {
+            if (!currentDrilldownData || currentDrilldownData.length === 0) {
+                alert('No data to export.');
+                return;
+            }
+            try {
+                const title = document.getElementById('drilldown-modal-title').textContent.replace(/[^a-zA-Z0-9_-]/g, '_');
+                const ws = XLSX.utils.json_to_sheet(currentDrilldownData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "CEFA_Data");
+                const fileName = `CEFA_${title}_${dashboardDates.startDate}_${dashboardDates.endDate}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+            } catch (err) {
+                alert('Export failed: ' + err.message);
+            }
+        }
+
+        // =========================================================================
+        // 2. INTAKES & ASSESSMENTS VIEW
+        // =========================================================================
+        function renderCategoryView() {
+            const meta = CATEGORIES[currentCategory];
+            const container = document.getElementById('view-content');
+
+            container.innerHTML = `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+                        <button onclick="setCategoryToggle('intakes')" id="toggle-btn-intakes"
+                            class="px-5 py-2.5 rounded-xl text-xs font-black transition-all flex items-center space-x-2 ${currentCategoryToggle === 'intakes' ? 'category-tab-active' : 'category-tab-inactive'}">
+                            <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+                            <span>Intakes</span>
+                            <span class="text-[10px] opacity-80 font-normal">(${meta.intakeForm})</span>
+                        </button>
+                        <button onclick="setCategoryToggle('assessments')" id="toggle-btn-assessments"
+                            class="px-5 py-2.5 rounded-xl text-xs font-black transition-all flex items-center space-x-2 ${currentCategoryToggle === 'assessments' ? 'category-tab-active' : 'category-tab-inactive'}">
+                            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                            <span>Assessments</span>
+                            <span class="text-[10px] opacity-80 font-normal">(${meta.assessForm})</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="relative">
+                            <input type="text" id="table-search" placeholder="Search records..."
+                                value="${tableState.search}" onkeyup="handleTableSearch(event)"
+                                class="pl-9 pr-4 py-2 rounded-xl text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#C61317] bg-slate-50 w-56 font-medium">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                        </div>
+
+                        <select id="table-status-filter" onchange="handleTableStatus(this.value)"
+                            class="px-3 py-2 rounded-xl text-xs border border-slate-200 bg-slate-50 font-semibold focus:outline-none text-slate-700">
+                            <option value="all">All Statuses</option>
+                            <option value="Active">Active</option>
+                            <option value="Complete">Complete</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div id="table-header-info" class="px-6 py-3.5 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-slate-500 bg-slate-50/50">
+                        <span id="records-count-text">Loading records...</span>
+                        <div id="pagination-controls" class="flex items-center space-x-2"></div>
+                    </div>
+
+                    <div class="overflow-x-auto min-h-[400px]">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead id="table-thead" class="bg-slate-900 text-white select-none"></thead>
+                            <tbody id="table-tbody" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+            loadCategoryData();
+        }
+
+        function setCategoryToggle(toggleMode) {
+            currentCategoryToggle = toggleMode;
+            tableState.page = 1;
+            tableState.search = '';
+            tableState.status = 'all';
+            renderCategoryView();
+        }
+
+        function handleTableSearch(e) {
+            if (e.key === 'Enter' || e.target.value === '') {
+                tableState.search = e.target.value;
+                tableState.page = 1;
+                loadCategoryData();
+            }
+        }
+
+        function handleTableStatus(val) {
+            tableState.status = val;
+            tableState.page = 1;
+            loadCategoryData();
+        }
+
+        function handleSort(columnKey) {
+            if (tableState.sort.toLowerCase() === columnKey.toLowerCase()) {
+                tableState.order = tableState.order === 'asc' ? 'desc' : 'asc';
+            } else {
+                tableState.sort = columnKey;
+                tableState.order = 'asc';
+            }
+            if (currentView === 'category') loadCategoryData();
+            else if (currentView === 'invoicing') loadInvoicingData();
+            else if (currentView === 'learners') loadLearnersData();
+        }
+
+        async function loadCategoryData() {
+            const tbody = document.getElementById('table-tbody');
+            tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">Loading ${currentCategoryToggle}...</td></tr>`;
+
+            try {
+                if (currentCategoryToggle === 'intakes') {
+                    const url = `/api/intakes?category=${currentCategory}&search=${encodeURIComponent(tableState.search)}&status=${tableState.status}&sort=${tableState.sort}&order=${tableState.order}&page=${tableState.page}&limit=${tableState.limit}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    renderIntakesTable(data);
+                } else {
+                    const url = `/api/assessments?category=${currentCategory}&search=${encodeURIComponent(tableState.search)}&status=${tableState.status}&sort=${tableState.sort}&order=${tableState.order}&page=${tableState.page}&limit=${tableState.limit}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    renderAssessmentsTable(data);
+                }
+            } catch (err) {
+                console.error('Category error:', err);
+                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-red-500">Error: ${err.message}</td></tr>`;
+            }
+        }
+
+        function renderIntakesTable(data) {
+            document.getElementById('records-count-text').textContent = `Showing ${data.items.length} of ${data.total.toLocaleString()} Intakes (${data.formRef})`;
+            renderPagination(data.total, data.page, data.limit);
+
+            const thead = document.getElementById('table-thead');
+            const getSortIcon = (col) => tableState.sort.toLowerCase() === col.toLowerCase() ? (tableState.order === 'asc' ? '▲' : '▼') : '↕';
+
+            thead.innerHTML = `
+                <tr>
+                    <th onclick="handleSort('IntakeID')" class="p-3.5 cursor-pointer hover:bg-slate-800 transition">ID ${getSortIcon('IntakeID')}</th>
+                    <th onclick="handleSort('Intake_Name')" class="p-3.5 cursor-pointer hover:bg-slate-800 transition">Intake Description ${getSortIcon('Intake_Name')}</th>
+                    <th onclick="handleSort('Province')" class="p-3.5 cursor-pointer hover:bg-slate-800 transition">Province & Town ${getSortIcon('Province')}</th>
+                    <th onclick="handleSort('Venue')" class="p-3.5 cursor-pointer hover:bg-slate-800 transition">Venue ${getSortIcon('Venue')}</th>
+                    <th onclick="handleSort('Start_Date')" class="p-3.5 cursor-pointer hover:bg-slate-800 transition">Dates ${getSortIcon('Start_Date')}</th>
+                    <th onclick="handleSort('Active_Learners')" class="p-3.5 cursor-pointer hover:bg-slate-800 transition text-center">Students ${getSortIcon('Active_Learners')}</th>
+                    <th onclick="handleSort('Status')" class="p-3.5 cursor-pointer hover:bg-slate-800 transition text-center">Status ${getSortIcon('Status')}</th>
+                    <th class="p-3.5 text-right">Action</th>
+                </tr>
+            `;
+
+            const tbody = document.getElementById('table-tbody');
+            if (!data.items || data.items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">No intake records found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.items.map(row => {
+                const statusColor = (row.Status || '').toLowerCase() === 'active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200';
+                const sDate = row.Start_Date ? row.Start_Date.split('T')[0] : 'N/A';
+                const eDate = row.End_Date ? row.End_Date.split('T')[0] : 'N/A';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                        <td class="p-3.5 font-mono font-bold text-slate-900">#${row.IntakeID}</td>
+                        <td class="p-3.5 font-bold text-slate-900 max-w-xs truncate" title="${row.Display_Name || row.Intake_Name || ''}">
+                            ${row.Display_Name || row.Intake_Name || 'Untitled Intake'}
+                            <div class="text-[10px] font-medium text-slate-400">${row.Facilitator_Name ? 'Facilitator: ' + row.Facilitator_Name : ''}</div>
+                        </td>
+                        <td class="p-3.5 text-slate-700">
+                            <span class="font-semibold">${row.Town || 'N/A'}</span>
+                            <div class="text-[10px] text-slate-400">${row.Province || ''}</div>
+                        </td>
+                        <td class="p-3.5 text-slate-600 max-w-[150px] truncate">${row.Venue || 'N/A'}</td>
+                        <td class="p-3.5 text-slate-600 text-[11px]">
+                            <div><span class="font-bold">Start:</span> ${sDate}</div>
+                            <div><span class="font-bold">End:</span> ${eDate}</div>
+                        </td>
+                        <td class="p-3.5 text-center">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-black bg-red-50 text-[#C61317] border border-red-100">
+                                ${row.Active_Learners || 0} / ${row.Learners_Registered || 0}
+                            </span>
+                        </td>
+                        <td class="p-3.5 text-center">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${statusColor}">
+                                ${row.Status || 'Unspecified'}
+                            </span>
+                        </td>
+                        <td class="p-3.5 text-right">
+                            <button onclick="viewIntakeDetail('${currentCategory}', ${row.IntakeID})"
+                                class="px-3 py-1 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-[#C61317] transition shadow-sm">
+                                View
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderAssessmentsTable(data) {
+            document.getElementById('records-count-text').textContent = `Showing ${data.items.length} of ${data.total.toLocaleString()} Assessments (${data.formRef})`;
+            renderPagination(data.total, data.page, data.limit);
+
+            const thead = document.getElementById('table-thead');
+            const getSortIcon = (col) => tableState.sort.toLowerCase() === col.toLowerCase() ? (tableState.order === 'asc' ? '▲' : '▼') : '↕';
+
+            thead.innerHTML = `
+                <tr>
+                    <th onclick="handleSort('RegID')" class="p-3.5 cursor-pointer hover:bg-slate-800 transition">Reg ID ${getSortIcon('RegID')}</th>
+                    <th onclick="handleSort('IntakeID')" class="p-3.5 cursor-pointer hover:bg-slate-800 transition">Intake / Group ${getSortIcon('IntakeID')}</th>
+                    <th onclick="handleSort('ModuleNo')" class="p-3.5 cursor-pointer hover:bg-slate-800 transition text-center">Module ${getSortIcon('ModuleNo')}</th>
+                    <th onclick="handleSort('Cycle')" class="p-3.5 cursor-pointer hover:bg-slate-800 transition text-center">Cycle ${getSortIcon('Cycle')}</th>
+                    <th class="p-3.5 text-center">Competent 1</th>
+                    <th class="p-3.5 text-center">NYC 1</th>
+                    <th class="p-3.5 text-center">Marking Done</th>
+                    <th onclick="handleSort('Status')" class="p-3.5 cursor-pointer hover:bg-slate-800 transition text-center">Status ${getSortIcon('Status')}</th>
+                    <th class="p-3.5 text-right">Action</th>
+                </tr>
+            `;
+
+            const tbody = document.getElementById('table-tbody');
+            if (!data.items || data.items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400">No assessment records found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.items.map(row => {
+                const markDone = row.Marking_Complete_1 === 1 || row.Marking_Complete_1 === true;
+                return `
+                    <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                        <td class="p-3.5 font-mono font-bold text-slate-900">#${row.RegID}</td>
+                        <td class="p-3.5 font-semibold text-slate-900 max-w-xs truncate">
+                            ${row.Intake_Name || 'Intake #' + row.IntakeID}
+                            <div class="text-[10px] text-slate-400">${row.Course_Name || 'Course #' + (row.Course || '')}</div>
+                        </td>
+                        <td class="p-3.5 text-center font-bold text-slate-800">Module ${row.ModuleNo || 'N/A'}</td>
+                        <td class="p-3.5 text-center font-semibold text-slate-600">Cycle ${row.Cycle || '1'}</td>
+                        <td class="p-3.5 text-center font-black text-emerald-600">${row.Competent_1 || 0}</td>
+                        <td class="p-3.5 text-center font-black text-amber-600">${row.Not_Yet_Competent_1 || 0}</td>
+                        <td class="p-3.5 text-center">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${markDone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                ${markDone ? 'Completed' : 'Pending'}
+                            </span>
+                        </td>
+                        <td class="p-3.5 text-center">
+                            <span class="text-[10px] font-bold text-slate-600">${row.Status || 'Active'}</span>
+                        </td>
+                        <td class="p-3.5 text-right">
+                            <button onclick="viewAssessmentDetail('${currentCategory}', ${row.RegID})"
+                                class="px-3 py-1 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-[#C61317] transition shadow-sm">
+                                View
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderPagination(total, page, limit) {
+            const container = document.getElementById('pagination-controls');
+            const totalPages = Math.ceil(total / limit) || 1;
+
+            container.innerHTML = `
+                <button onclick="changePage(${page - 1})" ${page <= 1 ? 'disabled class="opacity-40 cursor-not-allowed"' : 'class="hover:text-slate-900"'} class="p-1">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <span class="text-[11px] font-bold text-slate-700">Page ${page} of ${totalPages}</span>
+                <button onclick="changePage(${page + 1})" ${page >= totalPages ? 'disabled class="opacity-40 cursor-not-allowed"' : 'class="hover:text-slate-900"'} class="p-1">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            `;
+            lucide.createIcons();
+        }
+
+        function changePage(newPage) {
+            if (newPage < 1) return;
+            tableState.page = newPage;
+            if (currentView === 'category') loadCategoryData();
+            else if (currentView === 'invoicing') loadInvoicingData();
+            else if (currentView === 'learners') loadLearnersData();
+        }
+
+        // =========================================================================
+        // 3. INVOICING VIEW
+        // =========================================================================
+        function renderInvoicingView() {
+            const container = document.getElementById('view-content');
+            container.innerHTML = `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="p-2 rounded-xl bg-red-50 text-[#C61317]">
+                            <i data-lucide="receipt" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">MS Access frm_Invoicing_List</span>
+                            <div class="text-sm font-black text-slate-900">Student & Corporate Invoicing Ledger</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="relative">
+                            <input type="text" id="inv-search" placeholder="Search invoices or client..."
+                                value="${tableState.search}" onkeyup="handleInvSearch(event)"
+                                class="pl-9 pr-4 py-2 rounded-xl text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#C61317] bg-slate-50 w-64 font-medium">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                        </div>
+
+                        <select id="inv-status-filter" onchange="handleInvStatus(this.value)"
+                            class="px-3 py-2 rounded-xl text-xs border border-slate-200 bg-slate-50 font-semibold focus:outline-none text-slate-700">
+                            <option value="all">All Invoice Statuses</option>
+                            <option value="Paid in Full">Paid in Full</option>
+                            <option value="Finalised">Finalised</option>
+                            <option value="Invoicing">Invoicing</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div id="table-header-info" class="px-6 py-3.5 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-slate-500 bg-slate-50/50">
+                        <span id="records-count-text">Loading invoices...</span>
+                        <div id="pagination-controls" class="flex items-center space-x-2"></div>
+                    </div>
+
+                    <div class="overflow-x-auto min-h-[400px]">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead id="table-thead" class="bg-slate-900 text-white select-none">
+                                <tr>
+                                    <th onclick="handleSort('InvoiceID')" class="p-3.5 cursor-pointer hover:bg-slate-800">Inv #</th>
+                                    <th onclick="handleSort('Client_Name')" class="p-3.5 cursor-pointer hover:bg-slate-800">Client / Student</th>
+                                    <th onclick="handleSort('Intake_Type')" class="p-3.5 cursor-pointer hover:bg-slate-800">Intake Program</th>
+                                    <th onclick="handleSort('Payment_Option')" class="p-3.5 cursor-pointer hover:bg-slate-800">Payment Option</th>
+                                    <th onclick="handleSort('Inv_Total')" class="p-3.5 cursor-pointer hover:bg-slate-800 text-right">Inv Total</th>
+                                    <th onclick="handleSort('Payments_Rec')" class="p-3.5 cursor-pointer hover:bg-slate-800 text-right">Paid</th>
+                                    <th onclick="handleSort('Balance_OS')" class="p-3.5 cursor-pointer hover:bg-slate-800 text-right">Balance O/S</th>
+                                    <th onclick="handleSort('Inv_Status')" class="p-3.5 cursor-pointer hover:bg-slate-800 text-center">Status</th>
+                                    <th class="p-3.5 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-tbody" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+            loadInvoicingData();
+        }
+
+        function handleInvSearch(e) {
+            if (e.key === 'Enter' || e.target.value === '') {
+                tableState.search = e.target.value;
+                tableState.page = 1;
+                loadInvoicingData();
+            }
+        }
+
+        function handleInvStatus(val) {
+            tableState.status = val;
+            tableState.page = 1;
+            loadInvoicingData();
+        }
+
+        async function loadInvoicingData() {
+            const tbody = document.getElementById('table-tbody');
+            tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400">Loading invoices...</td></tr>`;
+
+            try {
+                const url = `/api/invoicing?search=${encodeURIComponent(tableState.search)}&status=${tableState.status}&sort=${tableState.sort}&order=${tableState.order}&page=${tableState.page}&limit=${tableState.limit}`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                document.getElementById('records-count-text').textContent = `Showing ${data.items.length} of ${data.total.toLocaleString()} Invoices`;
+                renderPagination(data.total, data.page, data.limit);
+
+                if (!data.items || data.items.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400">No invoices found.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = data.items.map(row => {
+                    const statusBg = row.Inv_Status === 'Paid in Full' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (row.Inv_Status === 'Cancelled' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+                    const clientName = row.Company_Name || `${row.Client_First_Name || ''} ${row.Client_Last_Name || ''}`.trim() || 'Client #' + row.ClientID;
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                            <td class="p-3.5 font-mono font-black text-slate-900">#${row.InvoiceID}</td>
+                            <td class="p-3.5 font-bold text-slate-900 max-w-xs truncate">
+                                ${clientName}
+                                <div class="text-[10px] font-medium text-slate-400">${row.Client_Type || 'Individual / Student'}</div>
+                            </td>
+                            <td class="p-3.5 font-semibold text-slate-700">${row.Intake_Type || 'General'}</td>
+                            <td class="p-3.5 font-medium text-slate-600">${row.Payment_Option || 'Not Set'}</td>
+                            <td class="p-3.5 text-right font-black text-slate-900">${formatCurrency(row.Inv_Total)}</td>
+                            <td class="p-3.5 text-right font-bold text-emerald-600">${formatCurrency(row.Payments_Rec)}</td>
+                            <td class="p-3.5 text-right font-black text-[#C61317]">${formatCurrency(row.Balance_OS)}</td>
+                            <td class="p-3.5 text-center">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${statusBg}">
+                                    ${row.Inv_Status || 'Pending'}
+                                </span>
+                            </td>
+                            <td class="p-3.5 text-right">
+                                <button onclick="viewInvoiceDetail(${row.InvoiceID})"
+                                    class="px-3 py-1 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-[#C61317] transition shadow-sm">
+                                    Detail
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error('Invoice error:', err);
+                tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-red-500">Error: ${err.message}</td></tr>`;
+            }
+        }
+
+        // =========================================================================
+        // 4. LEARNERS VIEW
+        // =========================================================================
+        function renderLearnersView() {
+            const container = document.getElementById('view-content');
+            container.innerHTML = `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="p-2 rounded-xl bg-red-50 text-[#C61317]">
+                            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">MS Access frm_Learners</span>
+                            <div class="text-sm font-black text-slate-900">Student & Learner Registry</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="relative">
+                            <input type="text" id="lrn-search" placeholder="Search by name, ID number, cell..."
+                                value="${tableState.search}" onkeyup="handleLearnerSearch(event)"
+                                class="pl-9 pr-4 py-2 rounded-xl text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#C61317] bg-slate-50 w-72 font-medium">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                        </div>
+
+                        <select id="lrn-status-filter" onchange="handleLearnerStatus(this.value)"
+                            class="px-3 py-2 rounded-xl text-xs border border-slate-200 bg-slate-50 font-semibold focus:outline-none text-slate-700">
+                            <option value="all">All Statuses</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div id="table-header-info" class="px-6 py-3.5 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-slate-500 bg-slate-50/50">
+                        <span id="records-count-text">Loading learners...</span>
+                        <div id="pagination-controls" class="flex items-center space-x-2"></div>
+                    </div>
+
+                    <div class="overflow-x-auto min-h-[400px]">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead id="table-thead" class="bg-slate-900 text-white select-none">
+                                <tr>
+                                    <th onclick="handleSort('LearnerID')" class="p-3.5 cursor-pointer hover:bg-slate-800">Learner ID</th>
+                                    <th onclick="handleSort('First_Name')" class="p-3.5 cursor-pointer hover:bg-slate-800">Learner Name</th>
+                                    <th onclick="handleSort('ID_Number')" class="p-3.5 cursor-pointer hover:bg-slate-800">ID / Passport</th>
+                                    <th onclick="handleSort('Cell')" class="p-3.5 cursor-pointer hover:bg-slate-800">Contact (Cell/Email)</th>
+                                    <th onclick="handleSort('Province_Res')" class="p-3.5 cursor-pointer hover:bg-slate-800">Province</th>
+                                    <th class="p-3.5">Funder / Client</th>
+                                    <th onclick="handleSort('Status')" class="p-3.5 cursor-pointer hover:bg-slate-800 text-center">Status</th>
+                                    <th class="p-3.5 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-tbody" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+            loadLearnersData();
+        }
+
+        function handleLearnerSearch(e) {
+            if (e.key === 'Enter' || e.target.value === '') {
+                tableState.search = e.target.value;
+                tableState.page = 1;
+                loadLearnersData();
+            }
+        }
+
+        function handleLearnerStatus(val) {
+            tableState.status = val;
+            tableState.page = 1;
+            loadLearnersData();
+        }
+
+        async function loadLearnersData() {
+            const tbody = document.getElementById('table-tbody');
+            tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">Loading learners...</td></tr>`;
+
+            try {
+                const url = `/api/learners?search=${encodeURIComponent(tableState.search)}&status=${tableState.status}&sort=${tableState.sort}&order=${tableState.order}&page=${tableState.page}&limit=${tableState.limit}`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                document.getElementById('records-count-text').textContent = `Showing ${data.items.length} of ${data.total.toLocaleString()} Registered Learners`;
+                renderPagination(data.total, data.page, data.limit);
+
+                if (!data.items || data.items.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">No learner records found.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = data.items.map(row => {
+                    const fullName = `${row.Title ? row.Title + ' ' : ''}${row.First_Name || ''} ${row.Last_Name || ''}`.trim();
+                    const statusBg = (row.Status || '').toLowerCase() === 'active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200';
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                            <td class="p-3.5 font-mono font-bold text-slate-900">#${row.LearnerID}</td>
+                            <td class="p-3.5 font-black text-slate-900">
+                                ${fullName || 'Unnamed'}
+                                <div class="text-[10px] font-normal text-slate-400">${row.Qualification || 'No qualification noted'}</div>
+                            </td>
+                            <td class="p-3.5 font-mono text-slate-700">${row.ID_Number || 'N/A'}</td>
+                            <td class="p-3.5 text-slate-600 text-[11px]">
+                                <div><span class="font-bold">Cell:</span> ${row.Cell || 'N/A'}</div>
+                                <div class="truncate max-w-[180px] text-slate-400">${row.Learner_Email_Address || ''}</div>
+                            </td>
+                            <td class="p-3.5 text-slate-700 font-medium">${row.Province_Res || 'N/A'}</td>
+                            <td class="p-3.5 text-slate-600 max-w-[140px] truncate">${row.Funder_Name || 'Self-Funded'}</td>
+                            <td class="p-3.5 text-center">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${statusBg}">
+                                    ${row.Status || 'Active'}
+                                </span>
+                            </td>
+                            <td class="p-3.5 text-right">
+                                <button onclick="viewLearnerDetail(${row.LearnerID})"
+                                    class="px-3 py-1 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-[#C61317] transition shadow-sm">
+                                    Profile
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error('Learner error:', err);
+                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-red-500">Error: ${err.message}</td></tr>`;
+            }
+        }
+
+        // =========================================================================
+        // DETAIL MODALS
+        // =========================================================================
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        function openPlaceholder(title) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-subtitle').textContent = 'Module In Development';
+            document.getElementById('modal-icon').setAttribute('data-lucide', 'layers');
+            
+            document.getElementById('modal-body').innerHTML = `
+                <div class="text-center py-12 space-y-4">
+                    <div class="w-16 h-16 bg-red-50 text-[#C61317] rounded-full flex items-center justify-center mx-auto shadow-sm">
+                        <i data-lucide="construction" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-lg font-black text-slate-900">${title} Module</h3>
+                    <p class="text-xs text-slate-500 max-w-md mx-auto">
+                        This section is linked in the navigation and ready for subsequent stage migration.
+                    </p>
+                </div>
+            `;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        async function viewIntakeDetail(category, intakeId) {
+            document.getElementById('modal-title').textContent = `Intake Record #${intakeId}`;
+            document.getElementById('modal-subtitle').textContent = `Category: ${CATEGORIES[category].title}`;
+            document.getElementById('modal-icon').setAttribute('data-lucide', 'folder-kanban');
+            document.getElementById('modal-body').innerHTML = `<div class="p-8 text-center text-slate-400">Loading intake details...</div>`;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+
+            try {
+                const res = await fetch(`/api/intakes/${category}/${intakeId}`);
+                const data = await res.json();
+                const itk = data.intake;
+
+                document.getElementById('modal-body').innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-white p-4 rounded-xl border border-slate-200">
+                            <span class="text-[10px] font-bold uppercase text-slate-400">Intake Description</span>
+                            <div class="text-sm font-black text-slate-900">${itk.Intake_Name || itk.Intake_Description || 'Intake #' + itk.IntakeID}</div>
+                            <div class="text-xs text-slate-500 mt-1">${itk.Province || ''} - ${itk.Town || ''}</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200">
+                            <span class="text-[10px] font-bold uppercase text-slate-400">Venue & Dates</span>
+                            <div class="text-xs font-bold text-slate-800">${itk.Venue || 'Venue not set'}</div>
+                            <div class="text-xs text-slate-500 mt-1">Start: ${itk.Start_Date ? itk.Start_Date.split('T')[0] : 'N/A'} | End: ${itk.End_Date ? itk.End_Date.split('T')[0] : 'N/A'}</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200">
+                            <span class="text-[10px] font-bold uppercase text-slate-400">Assigned Team</span>
+                            <div class="text-xs text-slate-700"><strong>Facilitator:</strong> ${itk.Facilitator_Name || 'None'}</div>
+                            <div class="text-xs text-slate-700"><strong>Assessor:</strong> ${itk.Assessor_Name || 'None'}</div>
+                            <div class="text-xs text-slate-700"><strong>Mentor:</strong> ${itk.Mentor_Name || 'None'}</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+                            <h4 class="text-xs font-black uppercase tracking-wider">Enrolled Learners (${data.learnerCount})</h4>
+                        </div>
+                        <div class="max-h-72 overflow-y-auto">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead class="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold">
+                                    <tr>
+                                        <th class="p-2.5">Learner ID</th>
+                                        <th class="p-2.5">Student Name</th>
+                                        <th class="p-2.5">ID Number</th>
+                                        <th class="p-2.5">Cell Number</th>
+                                        <th class="p-2.5">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${data.learners.length === 0 ? '<tr><td colspan="5" class="p-4 text-center text-slate-400">No students enrolled.</td></tr>' : data.learners.map(l => `
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="p-2.5 font-mono font-bold">#${l.LearnerID}</td>
+                                            <td class="p-2.5 font-bold text-slate-900">${l.First_Name || ''} ${l.Last_Name || ''}</td>
+                                            <td class="p-2.5 font-mono text-slate-600">${l.ID_Number || 'N/A'}</td>
+                                            <td class="p-2.5 text-slate-600">${l.Cell || 'N/A'}</td>
+                                            <td class="p-2.5 font-semibold text-slate-700">${l.Learner_Status || l.Status || 'Active'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } catch (err) {
+                document.getElementById('modal-body').innerHTML = `<div class="p-8 text-center text-red-500">Error: ${err.message}</div>`;
+            }
+        }
+
+        async function viewAssessmentDetail(category, regId) {
+            document.getElementById('modal-title').textContent = `Assessment Record #${regId}`;
+            document.getElementById('modal-subtitle').textContent = `Category: ${CATEGORIES[category].title}`;
+            document.getElementById('modal-icon').setAttribute('data-lucide', 'clipboard-check');
+            document.getElementById('modal-body').innerHTML = `<div class="p-8 text-center text-slate-400">Loading assessment details...</div>`;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+
+            try {
+                const res = await fetch(`/api/assessments/${category}/${regId}`);
+                const data = await res.json();
+                const a = data.assessment;
+
+                document.getElementById('modal-body').innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <h4 class="text-xs font-black uppercase text-slate-400 tracking-wider">Assessment Setup</h4>
+                            <div><strong>Intake:</strong> ${a.Intake_Name || 'Intake #' + a.IntakeID}</div>
+                            <div><strong>Course / Qualification:</strong> ${a.Course_Name || 'Course #' + (a.Course || '')}</div>
+                            <div><strong>Module:</strong> Module ${a.ModuleNo || 'N/A'} (Cycle ${a.Cycle || 1})</div>
+                            <div><strong>Status:</strong> <span class="font-bold">${a.Status || 'Active'}</span></div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <h4 class="text-xs font-black uppercase text-slate-400 tracking-wider">Staff Appointed</h4>
+                            <div><strong>Facilitator:</strong> ${a.Facilitator_Name || 'None'}</div>
+                            <div><strong>Assessor:</strong> ${a.Assessor_Name || 'None'}</div>
+                            <div><strong>Mentor:</strong> ${a.Mentor_Name || 'None'}</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 p-5">
+                        <h4 class="text-xs font-black uppercase tracking-wider text-slate-700 mb-4">Results Matrix</h4>
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+                                <span class="text-[10px] font-extrabold uppercase text-emerald-700">Competent (Cycle 1)</span>
+                                <div class="text-2xl font-black text-emerald-800">${a.Competent_1 || 0}</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-100">
+                                <span class="text-[10px] font-extrabold uppercase text-amber-700">Not Yet Competent</span>
+                                <div class="text-2xl font-black text-amber-800">${a.Not_Yet_Competent_1 || 0}</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <span class="text-[10px] font-extrabold uppercase text-slate-600">Marking Status</span>
+                                <div class="text-sm font-black text-slate-900 mt-1">${a.Marking_Complete_1 ? 'Completed' : 'Pending'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (err) {
+                document.getElementById('modal-body').innerHTML = `<div class="p-8 text-center text-red-500">Error: ${err.message}</div>`;
+            }
+        }
+
+        async function viewInvoiceDetail(invoiceId) {
+            document.getElementById('modal-title').textContent = `Invoice #${invoiceId} Detail & Ledger`;
+            document.getElementById('modal-subtitle').textContent = `MS Access frm_Invoicing & frm_Invoicing_Transactions`;
+            document.getElementById('modal-icon').setAttribute('data-lucide', 'receipt');
+            document.getElementById('modal-body').innerHTML = `<div class="p-8 text-center text-slate-400">Loading invoice ledger...</div>`;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+
+            try {
+                const res = await fetch(`/api/invoicing/${invoiceId}`);
+                const data = await res.json();
+                const inv = data.invoice;
+                const clientName = inv.Company_Name || `${inv.Client_First_Name || ''} ${inv.Client_Last_Name || ''}`.trim() || 'Client #' + inv.ClientID;
+
+                document.getElementById('modal-body').innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Invoice Information</h4>
+                            <div class="flex justify-between"><span>Invoice ID:</span> <strong class="font-mono">#${inv.InvoiceID}</strong></div>
+                            <div class="flex justify-between"><span>Intake Type:</span> <strong>${inv.Intake_Type || 'General'}</strong></div>
+                            <div class="flex justify-between"><span>Intake ID:</span> <strong>${inv.IntakeID ? '#' + inv.IntakeID : 'Not Linked'}</strong></div>
+                            <div class="flex justify-between"><span>Inv. Start Date:</span> <strong>${inv.Inv_StartDate ? inv.Inv_StartDate.split('T')[0] : 'N/A'}</strong></div>
+                            <div class="flex justify-between"><span>Status:</span> <span class="font-bold text-[#C61317]">${inv.Inv_Status || 'Pending'}</span></div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Client / Funder Info</h4>
+                            <div class="font-black text-slate-900">${clientName}</div>
+                            <div class="text-xs text-slate-500">Type: ${inv.Client_Type || 'Individual'}</div>
+                            <div class="text-xs text-slate-500">Tel: ${inv.Primary_Tel || inv.Primary_Cell || 'N/A'}</div>
+                            <div class="text-xs text-slate-500">Email: ${inv.Billing_Email || 'N/A'}</div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Financial Totals</h4>
+                            <div class="flex justify-between"><span>Sub-Total:</span> <strong>${formatCurrency(inv.Inv_SubTotal)}</strong></div>
+                            <div class="flex justify-between"><span>Discount:</span> <strong>${formatCurrency(inv.Discount)}</strong></div>
+                            <div class="flex justify-between text-sm font-black text-slate-900 border-t border-slate-100 pt-1">
+                                <span>Invoice Total:</span> <span>${formatCurrency(inv.Inv_Total)}</span>
+                            </div>
+                            <div class="flex justify-between text-xs font-bold text-emerald-600">
+                                <span>Payments Rec:</span> <span>${formatCurrency(inv.Payments_Rec)}</span>
+                            </div>
+                            <div class="flex justify-between text-sm font-black text-[#C61317]">
+                                <span>Balance O/S:</span> <span>${formatCurrency(inv.Balance_OS)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Due Dates Tab -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="calendar-check" class="w-4 h-4 text-[#C61317]"></i>
+                                <h4 class="text-xs font-black uppercase tracking-wider text-slate-900">Payment Due Dates & Plan Rules</h4>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${inv.Due_Override ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">
+                                ${inv.Due_Override ? '✓ Override Active' : 'Automatic Rules Calculated'}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 text-xs">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase">Cal Months</span>
+                                <div class="font-black text-slate-900 text-sm">${inv.Due_Course_CalMonths || 12}</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase">Deposit Date</span>
+                                <div class="font-bold text-slate-800 text-xs">${inv.Due_Deposit ? inv.Due_Deposit.split('T')[0] : '2 wks prior'}</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase">1st Instalment</span>
+                                <div class="font-bold text-slate-800 text-xs">${inv.Due_1stInstal ? inv.Due_1stInstal.split('T')[0] : 'End of month'}</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase">Instalment Period</span>
+                                <div class="font-black text-slate-900 text-sm">${inv.Due_Months || 10} Months</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase">Monthly Instalment</span>
+                                <div class="font-black text-slate-900 text-xs">${formatCurrency(inv.Due_Instalments || inv.Monthly_Instalment)}</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase">Final Balance Date</span>
+                                <div class="font-bold text-slate-800 text-xs">${inv.Due_Balance ? inv.Due_Balance.split('T')[0] : 'Last Instalment'}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transactions Table -->
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+                            <h4 class="text-xs font-black uppercase tracking-wider">Invoice Transactions (${data.transactions.length})</h4>
+                        </div>
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold">
+                                <tr>
+                                    <th class="p-2.5">Item #</th>
+                                    <th class="p-2.5">Description</th>
+                                    <th class="p-2.5">Learner</th>
+                                    <th class="p-2.5 text-center">Qty</th>
+                                    <th class="p-2.5 text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${data.transactions.length === 0 ? '<tr><td colspan="5" class="p-4 text-center text-slate-400">No line items.</td></tr>' : data.transactions.map((t, idx) => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="p-2.5 font-mono">${t.Item_Order || idx + 1}</td>
+                                        <td class="p-2.5 font-bold text-slate-900">${t.Description || 'Course Fee'}</td>
+                                        <td class="p-2.5 text-slate-700">${t.Learner_First_Name ? `${t.Learner_First_Name} ${t.Learner_Last_Name || ''}` : 'N/A'}</td>
+                                        <td class="p-2.5 text-center">${t.Quantity || 1}</td>
+                                        <td class="p-2.5 text-right font-bold text-slate-900">${formatCurrency(t.Amount)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Payments Log -->
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+                            <h4 class="text-xs font-black uppercase tracking-wider">Payments Received (${data.payments.length})</h4>
+                        </div>
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold">
+                                <tr>
+                                    <th class="p-2.5">Receipt #</th>
+                                    <th class="p-2.5">Payment Date</th>
+                                    <th class="p-2.5">Description</th>
+                                    <th class="p-2.5 text-right">Amount Paid</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${data.payments.length === 0 ? '<tr><td colspan="4" class="p-4 text-center text-slate-400">No payment receipts recorded yet.</td></tr>' : data.payments.map(p => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="p-2.5 font-mono font-bold">#${p.ID}</td>
+                                        <td class="p-2.5 font-semibold text-slate-800">${p.Pay_Date ? p.Pay_Date.split('T')[0] : 'N/A'}</td>
+                                        <td class="p-2.5 text-slate-600">${p.Description || 'Direct Payment'}</td>
+                                        <td class="p-2.5 text-right font-black text-emerald-600">${formatCurrency(p.Amount)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (err) {
+                document.getElementById('modal-body').innerHTML = `<div class="p-8 text-center text-red-500">Error: ${err.message}</div>`;
+            }
+        }
+
+        async function viewLearnerDetail(learnerId) {
+            document.getElementById('modal-title').textContent = `Learner Profile #${learnerId}`;
+            document.getElementById('modal-subtitle').textContent = `MS Access frm_Learners`;
+            document.getElementById('modal-icon').setAttribute('data-lucide', 'graduation-cap');
+            document.getElementById('modal-body').innerHTML = `<div class="p-8 text-center text-slate-400">Loading student profile...</div>`;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+
+            try {
+                const res = await fetch(`/api/learners/${learnerId}`);
+                const data = await res.json();
+                const l = data.learner;
+                const fullName = `${l.Title ? l.Title + ' ' : ''}${l.First_Name || ''} ${l.Last_Name || ''}`.trim();
+
+                document.getElementById('modal-body').innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Personal Info</h4>
+                            <div class="text-base font-black text-slate-900">${fullName}</div>
+                            <div><strong>ID Number:</strong> <span class="font-mono">${l.ID_Number || 'N/A'}</span></div>
+                            <div><strong>Date of Birth:</strong> ${l.Date_of_Birth ? l.Date_of_Birth.split('T')[0] : 'N/A'} (Age: ${l.Age || 'N/A'})</div>
+                            <div><strong>Gender / Race:</strong> ${l.Gender || ''} / ${l.Race || ''}</div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Contact & Address</h4>
+                            <div><strong>Cell:</strong> ${l.Cell || 'N/A'}</div>
+                            <div><strong>Alt Tel:</strong> ${l.Learner_Alt_Tel || 'N/A'}</div>
+                            <div><strong>Email:</strong> ${l.Learner_Email_Address || 'N/A'}</div>
+                            <div><strong>Province:</strong> ${l.Province_Res || 'N/A'}</div>
+                            <div class="text-xs text-slate-500">${[l.Home_Address_1, l.Home_Address_2, l.Home_Address_3].filter(Boolean).join(', ')}</div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Academic & Funder</h4>
+                            <div><strong>Status:</strong> <span class="font-bold text-emerald-600">${l.Status || 'Active'}</span></div>
+                            <div><strong>SACSSP Reg:</strong> ${l.SACSSP_Reg_No || 'None'}</div>
+                            <div><strong>Funder:</strong> ${l.Funder_Name || 'Self-Funded'}</div>
+                            <div><strong>SETA:</strong> ${l.Seta_Name || 'None'}</div>
+                            <div><strong>Qualification:</strong> ${l.Qualification || 'N/A'}</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+                            <h4 class="text-xs font-black uppercase tracking-wider">Intake Enrollments (${data.enrollments.length})</h4>
+                        </div>
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold">
+                                <tr>
+                                    <th class="p-2.5">Program</th>
+                                    <th class="p-2.5">Intake Name</th>
+                                    <th class="p-2.5">Venue / Town</th>
+                                    <th class="p-2.5">Dates</th>
+                                    <th class="p-2.5">Invoice #</th>
+                                    <th class="p-2.5">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${data.enrollments.length === 0 ? '<tr><td colspan="6" class="p-4 text-center text-slate-400">No intake enrollment records found.</td></tr>' : data.enrollments.map(e => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="p-2.5 font-bold text-slate-900">${e.Program_Category}</td>
+                                        <td class="p-2.5 font-semibold text-slate-800">${e.Intake_Name || 'Intake #' + e.IntakeID}</td>
+                                        <td class="p-2.5 text-slate-600">${e.Venue || e.Town || 'N/A'}</td>
+                                        <td class="p-2.5 text-slate-500 text-[11px]">${e.Start_Date ? e.Start_Date.split('T')[0] : ''} - ${e.End_Date ? e.End_Date.split('T')[0] : ''}</td>
+                                        <td class="p-2.5 font-mono">${e.Invoice_No ? '#' + e.Invoice_No : 'N/A'}</td>
+                                        <td class="p-2.5 font-bold text-emerald-600">${e.Enrollment_Status || 'Active'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (err) {
+                document.getElementById('modal-body').innerHTML = `<div class="p-8 text-center text-red-500">Error: ${err.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
