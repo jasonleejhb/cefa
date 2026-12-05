@@ -2362,7 +2362,7 @@
         }
 
         function openNewCourseModal() {
-            const target = getDetailModalTarget();
+            const target = getDetailModalTarget(true);
             target.title.textContent = 'New Course / Intake Type';
             target.subtitle.textContent = 'Creating a course adds it under Intakes & Assessments';
             target.icon.setAttribute('data-lucide', 'book-open');
@@ -2433,7 +2433,7 @@
         async function viewCourseDetail(courseId, activeTab = null) {
             _currentCourseId = courseId;
             if (activeTab) _currentCourseTab = activeTab;
-            const target = getDetailModalTarget();
+            const target = getDetailModalTarget(true);
             target.title.textContent = `Course #${courseId}`;
             target.subtitle.textContent = 'Loading course details...';
             target.icon.setAttribute('data-lucide', 'book-open');
@@ -2445,7 +2445,7 @@
                 const res = await fetch(`/api/courses/${courseId}`);
                 if (!res.ok) throw new Error((await res.json()).detail || 'Failed to load course');
                 const data = await res.json();
-                renderCourseDetailModal(data);
+                renderCourseDetailModal(data, target);
             } catch (err) {
                 target.body.innerHTML = `<div class="p-8 text-center text-red-500">${_escHtml(err.message)}</div>`;
             }
@@ -2465,12 +2465,12 @@
             });
         }
 
-        function renderCourseDetailModal(data) {
+        function renderCourseDetailModal(data, target = null) {
             const c = data.course;
             const fees = data.fees || [];
             const modules = data.modules || [];
             const assessments = data.assessments || [];
-            const target = getDetailModalTarget();
+            target = target || getDetailModalTarget(true);
             target.title.textContent = `${c.Course_Name} (#${c.CourseID})`;
             target.subtitle.textContent = 'frm_Courses — Course Details, Fees, Modules & Assessments';
 
