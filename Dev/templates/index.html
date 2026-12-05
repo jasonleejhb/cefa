@@ -2319,7 +2319,6 @@
                                     <th class="p-3.5 text-center">Cycles</th>
                                     <th class="p-3.5 text-center">Fee Ranges</th>
                                     <th class="p-3.5 text-center">Intakes Menu</th>
-                                    <th class="p-3.5 text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="courses-tbody" class="divide-y divide-slate-200"></tbody>
@@ -2340,7 +2339,7 @@
                 const data = await res.json();
                 const items = data.items || [];
                 if (items.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">No courses found.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">No courses found.</td></tr>`;
                     return;
                 }
                 _coursesCache = {};
@@ -2360,10 +2359,6 @@
                             <td class="p-3.5 text-center">${c.Cycles ?? '-'}</td>
                             <td class="p-3.5 text-center"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold">${c.FeeCount ?? 0}</span></td>
                             <td class="p-3.5 text-center">${menuBadge}</td>
-                            <td class="p-3.5 text-right" onclick="event.stopPropagation()">
-                                <button onclick="viewCourseDetail(${c.CourseID})" class="text-slate-500 hover:text-slate-900 px-2 py-1 rounded font-semibold">Edit</button>
-                                <button onclick="deleteCourseRecord(${c.CourseID}, '${_escHtml(c.Course_Name || '').replace(/'/g, "\\'")}')" class="text-red-600 hover:text-red-800 px-2 py-1 rounded font-semibold">Delete</button>
-                            </td>
                         </tr>
                     `;
                 }).join('');
@@ -2594,11 +2589,11 @@
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-500 mb-1">Course Fee (R) *</label>
-                                <input type="number" step="0.01" min="0" name="CourseFee" required placeholder="0.00" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                <input type="number" step="0.01" min="0" name="CourseFee" required placeholder="0.00" onblur="if(this.value!=='') this.value=Number(this.value).toFixed(2)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-right">
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-500 mb-1">Deposit Amount (R) *</label>
-                                <input type="number" step="0.01" min="0" name="DepositAmount" required placeholder="0.00" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                <input type="number" step="0.01" min="0" name="DepositAmount" required placeholder="0.00" onblur="if(this.value!=='') this.value=Number(this.value).toFixed(2)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-right">
                             </div>
                             <div class="flex items-end">
                                 <button type="submit" class="w-full py-1.5 px-3 rounded-lg bg-[#C61317] text-white font-bold hover:bg-red-700">+ Add Fee</button>
@@ -2610,8 +2605,8 @@
                                     <tr>
                                         <th class="p-2">From Date *</th>
                                         <th class="p-2">To Date *</th>
-                                        <th class="p-2">Course Fee (R) *</th>
-                                        <th class="p-2">Deposit Amount (R) *</th>
+                                        <th class="p-2 text-right">Course Fee (R) *</th>
+                                        <th class="p-2 text-right">Deposit Amount (R) *</th>
                                         <th class="p-2 text-right">Actions</th>
                                     </tr>
                                 </thead>
@@ -2620,8 +2615,8 @@
                                         <tr id="fee-row-${f.ID}">
                                             <td class="p-1.5"><input type="date" id="fee-from-${f.ID}" value="${_dateVal(f.FromDate)}" required onchange="saveCourseFeeRow(${c.CourseID}, ${f.ID})" class="px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
                                             <td class="p-1.5"><input type="date" id="fee-to-${f.ID}" value="${_dateVal(f.ToDate)}" required onchange="saveCourseFeeRow(${c.CourseID}, ${f.ID})" class="px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
-                                            <td class="p-1.5"><input type="number" step="0.01" min="0" id="fee-amt-${f.ID}" value="${f.CourseFee ?? ''}" required onchange="saveCourseFeeRow(${c.CourseID}, ${f.ID})" class="w-28 px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
-                                            <td class="p-1.5"><input type="number" step="0.01" min="0" id="fee-dep-${f.ID}" value="${f.DepositAmount ?? ''}" required onchange="saveCourseFeeRow(${c.CourseID}, ${f.ID})" class="w-28 px-2 py-1 rounded border border-slate-200 bg-slate-50"></td>
+                                            <td class="p-1.5 text-right"><input type="number" step="0.01" min="0" id="fee-amt-${f.ID}" value="${f.CourseFee != null ? Number(f.CourseFee).toFixed(2) : ''}" required onchange="if(this.value!=='') this.value=Number(this.value).toFixed(2); saveCourseFeeRow(${c.CourseID}, ${f.ID})" class="w-28 px-2 py-1 rounded border border-slate-200 bg-slate-50 text-right"></td>
+                                            <td class="p-1.5 text-right"><input type="number" step="0.01" min="0" id="fee-dep-${f.ID}" value="${f.DepositAmount != null ? Number(f.DepositAmount).toFixed(2) : ''}" required onchange="if(this.value!=='') this.value=Number(this.value).toFixed(2); saveCourseFeeRow(${c.CourseID}, ${f.ID})" class="w-28 px-2 py-1 rounded border border-slate-200 bg-slate-50 text-right"></td>
                                             <td class="p-1.5 text-right whitespace-nowrap">
                                                 <button type="button" onclick="deleteCourseFeeRow(${c.CourseID}, ${f.ID})" class="px-2.5 py-1 rounded bg-red-50 text-red-600 font-bold hover:bg-red-100">Delete</button>
                                             </td>
