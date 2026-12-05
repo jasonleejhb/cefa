@@ -438,7 +438,7 @@
                         <p id="modal-subtitle" class="text-xs text-slate-300">Record Details</p>
                     </div>
                 </div>
-                <button onclick="closeDetailModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition">
+                <button id="detail-modal-close-x" onclick="closeDetailModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -2217,6 +2217,7 @@
             }
             _activeCourseState = { open: false, feeCount: 0, dirty: false };
             document.getElementById('detail-modal-footer')?.classList.remove('hidden');
+            document.getElementById('detail-modal-close-x')?.classList.remove('hidden');
             document.getElementById('detail-modal').classList.add('hidden');
         }
 
@@ -2504,6 +2505,7 @@
             assessments.forEach(a => { _courseAssessmentsCache[a.ID] = a; });
             _activeCourseState = { open: true, feeCount: fees.length, dirty: false };
             document.getElementById('detail-modal-footer')?.classList.add('hidden');
+            document.getElementById('detail-modal-close-x')?.classList.add('hidden');
 
             target = target || getDetailModalTarget(true);
             target.title.textContent = `${c.Course_Name} (#${c.CourseID})`;
